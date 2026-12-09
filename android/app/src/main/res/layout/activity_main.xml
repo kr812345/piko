@@ -41,12 +41,14 @@
                 android:letterSpacing="-0.03"
                 android:text="@string/app_name"
                 android:textColor="@color/ink"
-                android:textSize="@dimen/text_hero" />
+                android:textSize="@dimen/text_hero"
+                android:visibility="visible" />
 
             <LinearLayout
                 android:id="@+id/settingsHint"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -80,21 +82,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/statusPill"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_status_pill"
-            android:fontFamily="@font/cormorant_garamond"
-            android:paddingStart="12dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="6dp"
-            android:text="@string/app_name"
-            android:textColor="@color/coral"
-            android:textSize="@dimen/text_caption" />
-
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -119,9 +106,9 @@
                         android:layout_width="120dp"
                         android:layout_height="120dp"
                         android:alpha="0"
-                        android:background="@drawable/bg_voice_button"
-                        android:scaleX="1.25"
-                        android:scaleY="1.25" />
+                        android:background="@drawable/bg_voice_halo"
+                        android:scaleX="1.08"
+                        android:scaleY="1.08" />
 
                     <ImageButton
                         android:id="@+id/voiceButton"
@@ -224,10 +211,20 @@
                 android:textSize="@dimen/text_body" />
 
             <ImageButton
+                android:id="@+id/composerVoiceButton"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="2dp"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/voice_transcribe"
+                android:padding="10dp"
+                android:src="@drawable/ic_mic_ink" />
+
+            <ImageButton
                 android:id="@+id/sendButton"
                 android:layout_width="42dp"
                 android:layout_height="42dp"
-                android:background="@drawable/bg_voice_button"
+                android:background="@drawable/bg_accent_circle"
                 android:contentDescription="@string/send"
                 android:padding="11dp"
                 android:src="@drawable/ic_send" />

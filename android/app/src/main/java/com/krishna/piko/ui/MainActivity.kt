@@ -47,6 +47,7 @@ import com.krishna.piko.ear.SttProvider
 import com.krishna.piko.hands.ToolRegistry
 import com.krishna.piko.loop.VoiceLoop
 import com.krishna.piko.memory.AgentMemory
+import com.krishna.piko.memory.ChatHistory
 import com.krishna.piko.mouth.AndroidTts
 import com.krishna.piko.mouth.KokoroTts
 import com.krishna.piko.mouth.TtsProvider
@@ -68,7 +69,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var store: ModelStore
     private val memory by lazy { AgentMemory.default(filesDir) }
+    private val chatHistory by lazy { ChatHistory.default(filesDir) }
     private val hands by lazy { ToolRegistry(this, memory) }
+    private val transcript = mutableListOf<ChatHistory.Bubble>()
     private var typingLoader: View? = null
     private var typingAnim: AnimatorSet? = null
     private var selection = ModelSelector.select(
@@ -132,6 +135,7 @@ class MainActivity : AppCompatActivity() {
 
         wireUi()
         setupImeInsets()
+        restoreChatHistory()
         requestStartupPermissions()
 
         if (introPlayed) {
@@ -141,6 +145,11 @@ class MainActivity : AppCompatActivity() {
         } else {
             playIntro()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        syncChatAfterExternalWipe()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -184,6 +193,7 @@ class MainActivity : AppCompatActivity() {
     private fun wireUi() {
         binding.settingsButton.setOnClickListener { openSettings() }
         binding.voiceButton.setOnClickListener { toggleVoice() }
+        binding.composerVoiceButton.setOnClickListener { toggleVoice() }
         binding.sendButton.setOnClickListener { sendText() }
         binding.attachButton.setOnClickListener { pickAttachment() }
         binding.attachChip.setOnClickListener { clearAttachment() }
@@ -527,9 +537,42 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyChatMode(chat: Boolean) {
+        // Keep brandWordmark + tip/settings pinned; only swap voice home ↔ chat.
+        binding.brandWordmark.visibility = View.VISIBLE
         binding.voiceHome.visibility = if (chat) View.GONE else View.VISIBLE
         binding.chatScroll.visibility = if (chat) View.VISIBLE else View.GONE
-        binding.brandWordmark.visibility = if (chat) View.GONE else View.VISIBLE
+    }
+
+    private fun restoreChatHistory() {
+        val saved = chatHistory.load()
+        if (saved.isEmpty()) return
+        transcript.clear()
+        transcript.addAll(saved)
+        binding.chatLog.removeAllViews()
+        for (bubble in saved) {
+            addBubbleView(bubble.role, bubble.text)
+        }
+        chatMode = true
+        applyChatMode(true)
+        binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    /** After Settings → Delete all local data, drop in-memory chat if the file is gone. */
+    private fun syncChatAfterExternalWipe() {
+        if (transcript.isEmpty()) return
+        if (chatHistory.hasMessages()) return
+        hideTypingLoader()
+        transcript.clear()
+        binding.chatLog.removeAllViews()
+        chatMode = false
+        if (productState == ProductState.CHAT || productState == ProductState.READY ||
+            productState == ProductState.LISTENING
+        ) {
+            if (productState != ProductState.LISTENING) {
+                productState = ProductState.READY
+            }
+            applyChatMode(false)
+        }
     }
 
     private fun toggleVoice() {
@@ -606,6 +649,14 @@ class MainActivity : AppCompatActivity() {
         )
         binding.voiceHint.text = getString(if (on) R.string.voice_tap_stop else R.string.voice_tap_hint)
         binding.voiceHalo.animate().alpha(if (on) 0.22f else 0f).setDuration(180).start()
+        binding.composerVoiceButton.setBackgroundResource(
+            if (on) R.drawable.bg_composer_mic_listening else R.drawable.bg_icon_button,
+        )
+        binding.composerVoiceButton.setImageResource(
+            if (on) R.drawable.ic_mic_coral else R.drawable.ic_mic_ink,
+        )
+        binding.composerVoiceButton.contentDescription =
+            getString(if (on) R.string.voice_tap_stop else R.string.voice_transcribe)
     }
 
     private fun sendText() {
@@ -640,7 +691,8 @@ class MainActivity : AppCompatActivity() {
                     return@launch
                 }
                 if (speak) refreshSpeech()
-                val reply = VoiceLoop(provider, hands).turn(text)
+                val prior = transcript.dropLast(1).map { it.role to it.text }
+                val reply = VoiceLoop(provider, hands).turn(text, prior = prior)
                 hideTypingLoader()
                 appendBubble("piko", reply)
                 if (speak) {
@@ -750,6 +802,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun appendBubble(who: String, text: String) {
+        val bubble = ChatHistory.Bubble(
+            role = who,
+            text = text,
+            timestamp = System.currentTimeMillis(),
+        )
+        transcript.add(bubble)
+        chatHistory.replaceAll(transcript)
+        addBubbleView(who, text)
+        binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun addBubbleView(who: String, text: String) {
         val bubble = TextView(this).apply {
             this.text = text
             setTextColor(
@@ -766,28 +830,30 @@ class MainActivity : AppCompatActivity() {
             elevation = if (who == "you") 0f else 2f
         }
         binding.chatLog.addView(bubble)
-        binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     private fun showTypingLoader() {
         hideTypingLoader()
         val loader = LayoutInflater.from(this).inflate(R.layout.view_typing_loader, binding.chatLog, false)
-        loader.layoutParams = chatRowParams(outgoing = false)
+        loader.layoutParams = chatRowParams(outgoing = false).apply {
+            topMargin = dp(6)
+            marginEnd = dp(72)
+        }
         binding.chatLog.addView(loader)
         typingLoader = loader
         val d1 = loader.findViewById<View>(R.id.dot1)
         val d2 = loader.findViewById<View>(R.id.dot2)
         val d3 = loader.findViewById<View>(R.id.dot3)
-        fun bounce(view: View, delayMs: Long): ObjectAnimator {
-            return ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 0f, -dp(5).toFloat(), 0f).apply {
-                duration = 560
+        fun pulse(view: View, delayMs: Long): ObjectAnimator {
+            return ObjectAnimator.ofFloat(view, View.ALPHA, 0.28f, 1f, 0.28f).apply {
+                duration = 900
                 startDelay = delayMs
                 repeatCount = ObjectAnimator.INFINITE
                 interpolator = DecelerateInterpolator()
             }
         }
         typingAnim = AnimatorSet().apply {
-            playTogether(bounce(d1, 0), bounce(d2, 120), bounce(d3, 240))
+            playTogether(pulse(d1, 0), pulse(d2, 160), pulse(d3, 320))
             start()
         }
         binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
@@ -832,9 +898,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setStatus(pill: String) {
-        binding.statusPill.text = pill
-    }
+    /** Status chip removed; listening/speaking feedback lives on mic UI + errorBanner. */
+    private fun setStatus(@Suppress("UNUSED_PARAMETER") pill: String) = Unit
 
     private fun showBanner(message: String) {
         binding.errorBanner.visibility = View.VISIBLE

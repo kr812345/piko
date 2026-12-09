@@ -27,7 +27,8 @@
     <string name="settings_memory_usage">%1$s / %2$s · %3$d facts</string>
     <string name="settings_data_title">Data</string>
     <string name="settings_delete_all">Delete all local data</string>
-    <string name="settings_delete_all_hint">Clears notes, memory, caches, and temp files. Model files stay until you delete them above.</string>
+    <string name="settings_delete_all_hint">Clears notes, chat history, memory, caches, and temp files. Model files stay until you delete them above.</string>
+    <string name="err_contacts_permission">Contacts permission is needed to look up names. Allow it, or give a phone number.</string>
 
     <string name="status_listening">Listening</string>
     <string name="status_speaking">Speaking</string>
@@ -36,6 +37,7 @@
     <string name="status_error">Error</string>
 
     <string name="voice_listen">Listen</string>
+    <string name="voice_transcribe">Voice message</string>
     <string name="voice_tap_hint">Tap to listen</string>
     <string name="voice_tap_stop">Tap to stop</string>
     <string name="composer_hint">Write something</string>
@@ -63,5 +65,6 @@
     <string name="err_multimodal">This brain can’t read files yet. Text and voice only.</string>
     <string name="err_brain_missing">The brain isn’t ready yet.</string>
     <string name="err_listen_empty">Nothing came through.</string>
+    <string name="err_listen_failed">Listening didn’t work. Try again.</string>
     <string name="err_generic">Something went wrong. Try again.</string>
 </resources>

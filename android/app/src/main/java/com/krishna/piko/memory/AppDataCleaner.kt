@@ -5,13 +5,14 @@ import java.io.File
 
 object AppDataCleaner {
     /**
-     * Clears local notes, agent memory, caches, and temp files.
+     * Clears local notes, chat history, agent memory, caches, and temp files.
      * Does not delete downloaded model weights (use model delete for that).
      */
     fun wipeLocalData(context: Context): String {
         val files = context.filesDir
         var removed = 0
         removed += deleteQuiet(File(files, "notes.txt"))
+        removed += deleteQuiet(File(files, ChatHistory.FILE_NAME))
         removed += deleteQuiet(File(files, "agent_memory.jsonl"))
         removed += deleteQuiet(File(files, "models/debug-74e6e2.ndjson"))
         context.cacheDir.listFiles()?.forEach { removed += deleteQuiet(it) }

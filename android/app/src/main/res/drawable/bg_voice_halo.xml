@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soft halo blob matching site .mock-mic-halo: 58% 42% 52% 48% / 48% 55% 45% 52% -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="@color/coral"
+        android:pathData="M58,0 C81.2,0 100,24.62 100,55 C100,79.85 76.72,100 48,100 C21.49,100 0,76.72 0,48 C0,21.49 25.97,0 58,0 Z" />
+</vector>

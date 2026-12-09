@@ -10,6 +10,7 @@ class ToolRegistry(
     context: Context,
     memory: AgentMemory = AgentMemory.default(context.filesDir),
 ) {
+    // Keep Activity context when available so dial/message can request READ_CONTACTS.
     private val tools: List<Tool> = listOf(
         ClockTool(),
         NoteTool(File(context.filesDir, "notes.txt"), "note", "Append one line to the local note list.", true),
@@ -29,6 +30,8 @@ class ToolRegistry(
         BrightnessTool(context.applicationContext),
         OpenAppTool(context.applicationContext),
         PlayAudioTool(context.applicationContext),
+        DialTool(context),
+        MessageTool(context),
     )
 
     fun schemas(): JSONArray {
