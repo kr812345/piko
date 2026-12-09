@@ -2,6 +2,7 @@ package com.krishna.piko.brain
 
 import com.krishna.piko.loop.Message
 import com.krishna.piko.loop.Reply
+import com.krishna.piko.loop.ToolArguments
 import com.krishna.piko.loop.ToolRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -64,7 +65,7 @@ class RemoteLlmProvider(
         if (calls.length() == 0) return Reply(text, null)
         val function = calls.getJSONObject(0).getJSONObject("function")
         val arguments = function.optString("arguments")
-        val args = if (arguments.isBlank()) JSONObject() else JSONObject(arguments)
+        val args = ToolArguments.parse(arguments)
         return Reply(text, ToolRequest(function.getString("name"), args))
     }
 }

@@ -21,11 +21,7 @@ data class Reply(
             if (!obj.has("tool") || obj.isNull("tool")) {
                 return Reply(text, null)
             }
-            val arguments = when (val value = obj.opt("arguments")) {
-                is JSONObject -> value
-                is String -> if (value.isBlank()) JSONObject() else JSONObject(value)
-                else -> JSONObject()
-            }
+            val arguments = ToolArguments.parse(obj.opt("arguments"))
             return Reply(text, ToolRequest(obj.getString("tool"), arguments))
         }
     }

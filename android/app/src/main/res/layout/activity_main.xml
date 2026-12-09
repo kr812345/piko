@@ -133,23 +133,43 @@
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
 
-            <!-- Chat transcript -->
-            <ScrollView
-                android:id="@+id/chatScroll"
+            <FrameLayout
+                android:id="@+id/chatLayer"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:fillViewport="true"
+                android:clipChildren="true"
                 android:visibility="gone">
 
-                <LinearLayout
-                    android:id="@+id/chatLog"
+                <ScrollView
+                    android:id="@+id/chatScroll"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp" />
-            </ScrollView>
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:fadeScrollbars="true"
+                    android:fillViewport="true"
+                    android:overScrollMode="never"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/chatLog"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp" />
+                </ScrollView>
+
+                <View
+                    android:id="@+id/chatTopFade"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/chat_top_fade_height"
+                    android:layout_gravity="top"
+                    android:background="@drawable/bg_chat_top_fade"
+                    android:clickable="false"
+                    android:elevation="1dp"
+                    android:focusable="false"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
         </FrameLayout>
 
         <TextView

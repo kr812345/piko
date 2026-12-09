@@ -111,6 +111,18 @@ bool looks_like_json(const std::string & value) {
     return false;
 }
 
+bool json_parses(const std::string & value) {
+    if (value.empty()) {
+        return false;
+    }
+    try {
+        common_json::parse(value);
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
 std::string jstring_to_std(JNIEnv * env, jstring value) {
     if (value == nullptr) {
         return "";
@@ -263,7 +275,7 @@ std::string generate_reply(Session * session, const std::string & messages_json,
         const auto & call = parsed.tool_calls.front();
         const std::string args = call.arguments.empty() ? "{}" : call.arguments;
         out << ",\"tool\":\"" << json_escape(call.name) << "\",\"arguments\":";
-        if (looks_like_json(args)) {
+        if (looks_like_json(args) && json_parses(args)) {
             out << args;
         } else {
             out << "\"" << json_escape(args) << "\"";

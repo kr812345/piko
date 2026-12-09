@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Piko — a voice that stays on the phone</title>
   <meta name="description" content="Piko is a local voice agent for Android. It measures the phone, downloads a tool-calling model that fits, and speaks back. Sideload the APK. No Play Store." />
   <link rel="stylesheet" href="tokens.css" />
@@ -21,9 +21,15 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
     body {
       margin: 0;
+      overflow-x: clip;
       color: var(--ink);
       background-color: var(--paper);
       background-image: var(--piko-gradient-hero);
@@ -41,6 +47,8 @@
     .wrap {
       width: min(1180px, calc(100% - 40px));
       margin: 0 auto;
+      padding-left: env(safe-area-inset-left, 0);
+      padding-right: env(safe-area-inset-right, 0);
     }
 
     .nav {
@@ -48,8 +56,9 @@
       top: 14px;
       z-index: 20;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 22px;
+      gap: 12px 22px;
       min-height: 56px;
       padding: 8px 10px 8px 22px;
       margin-top: 14px;
@@ -70,7 +79,7 @@
     }
     .mark {
       font-family: var(--serif);
-      font-size: 32px;
+      font-size: clamp(26px, 6vw, 32px);
       font-weight: 500;
       letter-spacing: -0.04em;
       text-decoration: none;
@@ -123,11 +132,12 @@
 
     .hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       gap: 40px;
       align-items: center;
       padding: 28px 0 72px;
     }
+    .hero > * { min-width: 0; }
     .kicker {
       margin: 0 0 18px;
       font-size: 13px;
@@ -186,8 +196,10 @@
     .phone {
       position: relative;
       z-index: 1;
-      width: 300px;
-      height: 620px;
+      width: min(300px, 100%);
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: 300 / 620;
       padding: 12px;
       border-radius: 36px;
       background: #1c1917;
@@ -499,25 +511,76 @@
       font-size: 13px;
     }
 
+    @media (max-width: 1024px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding-bottom: 56px;
+      }
+      .stage { margin-top: 4px; }
+      .phone { transform: none; margin-inline: auto; }
+      .blob {
+        right: auto;
+        left: 50%;
+        translate: -10% 0;
+        width: min(220px, 58vw);
+        height: min(220px, 58vw);
+      }
+    }
+
     @media (max-width: 860px) {
+      body { font-size: 16px; }
       .wrap { width: min(100% - 32px, 1180px); }
       .nav {
-        top: 10px;
+        top: max(10px, env(safe-area-inset-top, 0px));
         margin-top: 10px;
-        gap: 12px;
+        gap: 10px 12px;
         min-height: 52px;
         padding: 6px 8px 6px 18px;
       }
       .nav-links { display: none; }
-      .hero, .band, .fit, .get, .steps { grid-template-columns: 1fr; }
-      .hero { padding-top: 18px; }
-      h1 { font-size: clamp(52px, 16vw, 84px); }
-      .hero-actions { flex-direction: column; align-items: flex-start; }
-      .stage { margin-top: 8px; }
-      .phone { transform: none; }
-      .blob { right: auto; left: 50%; margin-left: 40px; }
-      .get { padding: 28px 22px; }
-      footer { flex-direction: column; }
+      .nav .mark { margin-right: auto; }
+      .nav .btn {
+        min-height: 42px;
+        padding: 0 14px;
+        font-size: 13px;
+      }
+      .band, .fit, .get, .steps { grid-template-columns: 1fr; }
+      .band {
+        gap: 20px;
+        padding: 56px 0;
+      }
+      .hero { padding-top: 18px; padding-bottom: 48px; }
+      h1 { font-size: clamp(44px, 14vw, 84px); }
+      .lede {
+        max-width: none;
+        font-size: 17px;
+      }
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+      }
+      .hero-actions .btn-lg { width: 100%; }
+      .fine { line-height: 1.45; }
+      .tools li {
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 10px;
+      }
+      .panel { padding: 18px; }
+      .get {
+        padding: 28px 22px;
+        align-items: start;
+      }
+      .get .btn-lg { width: 100%; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 380px) {
+      .wrap { width: min(100% - 24px, 1180px); }
+      .nav { padding-left: 14px; }
+      .nav .btn { padding: 0 12px; font-size: 12px; }
+      h2 { font-size: clamp(30px, 9vw, 56px); }
     }
 
     @media (prefers-reduced-motion: reduce) {

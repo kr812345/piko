@@ -213,6 +213,9 @@ class MainActivity : AppCompatActivity() {
                 binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
             }
         }
+        binding.chatScroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            updateChatTopFade(scrollY)
+        }
         applyChatMode(chatMode)
     }
 
@@ -540,7 +543,16 @@ class MainActivity : AppCompatActivity() {
         // Keep brandWordmark + tip/settings pinned; only swap voice home ↔ chat.
         binding.brandWordmark.visibility = View.VISIBLE
         binding.voiceHome.visibility = if (chat) View.GONE else View.VISIBLE
-        binding.chatScroll.visibility = if (chat) View.VISIBLE else View.GONE
+        binding.chatLayer.visibility = if (chat) View.VISIBLE else View.GONE
+        if (chat) updateChatTopFade(binding.chatScroll.scrollY)
+    }
+
+    /** Stronger fade when the transcript has scrolled up under the top cap. */
+    private fun updateChatTopFade(scrollY: Int) {
+        if (binding.chatLayer.visibility != View.VISIBLE) return
+        val span = resources.getDimension(R.dimen.chat_top_fade_height)
+        val t = (scrollY / span).coerceIn(0f, 1f)
+        binding.chatTopFade.alpha = 0.5f + 0.5f * t
     }
 
     private fun restoreChatHistory() {

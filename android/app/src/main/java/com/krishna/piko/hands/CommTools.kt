@@ -46,8 +46,9 @@ internal object ContactResolver {
         val query = who.trim()
         if (query.isEmpty()) return Result.Error("needs a name or phone number")
         if (looksLikePhone(query)) {
-            val digits = query.filter { it.isDigit() || it == '+' }
-            return Result.Ok(display = query, phone = digits)
+            val phone = PhoneNumbers.normalizeDialable(query)
+            if (phone.isEmpty()) return Result.Error("needs a valid phone number")
+            return Result.Ok(display = query, phone = phone)
         }
         if (!hasContactsPermission(context)) {
             requestContactsPermission(context)
@@ -83,7 +84,7 @@ internal object ContactResolver {
                 val name = it.getString(0)?.trim().orEmpty()
                 val number = it.getString(1)?.trim().orEmpty()
                 if (name.isEmpty() || number.isEmpty()) continue
-                val phone = number.filter { ch -> ch.isDigit() || ch == '+' }
+                val phone = PhoneNumbers.normalizeDialable(number)
                 if (phone.isEmpty()) continue
                 val pair = name to phone
                 when {
@@ -107,6 +108,12 @@ internal object ContactResolver {
     }
 }
 
+private fun toolWhoArg(args: JSONObject): String {
+    val raw = args.optString("who").ifBlank { args.optString("name") }.ifBlank { args.optString("number") }.trim()
+    val normalized = PhoneNumbers.normalizeDialable(raw)
+    return if (normalized.count { it.isDigit() } >= 7) normalized else raw
+}
+
 class DialTool(private val context: Context) : Tool {
     override val name = "dial"
 
@@ -121,11 +128,11 @@ class DialTool(private val context: Context) : Tool {
     )
 
     override fun run(args: JSONObject): String {
-        val who = args.optString("who").ifBlank { args.optString("name") }.ifBlank { args.optString("number") }
-        return when (val resolved = ContactResolver.resolve(context, who)) {
+        return when (val resolved = ContactResolver.resolve(context, toolWhoArg(args))) {
             is ContactResolver.Result.Error -> resolved.message
             is ContactResolver.Result.Ok -> {
-                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(resolved.phone)}"))
+                val tel = PhoneNumbers.normalizeDialable(resolved.phone)
+                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$tel"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 return try {
                     context.startActivity(intent)
@@ -153,12 +160,11 @@ class MessageTool(private val context: Context) : Tool {
     )
 
     override fun run(args: JSONObject): String {
-        val who = args.optString("who").ifBlank { args.optString("name") }.ifBlank { args.optString("number") }
         val body = args.optString("body").ifBlank { args.optString("text") }.trim()
-        return when (val resolved = ContactResolver.resolve(context, who)) {
+        return when (val resolved = ContactResolver.resolve(context, toolWhoArg(args))) {
             is ContactResolver.Result.Error -> resolved.message
             is ContactResolver.Result.Ok -> {
-                val uri = Uri.parse("smsto:${Uri.encode(resolved.phone)}")
+                val uri = Uri.parse("smsto:${PhoneNumbers.normalizeDialable(resolved.phone)}")
                 val intent = Intent(Intent.ACTION_SENDTO, uri)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 if (body.isNotEmpty()) {
