@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Piko editorial-minimal — keep in sync with shared/design-tokens -->
+    <color name="canvas">#F5F5F7</color>
+    <color name="bg">#F5F5F7</color>
+    <color name="ink">#29282E</color>
+    <color name="ink_alt">#24252B</color>
+    <color name="accent">#F45B36</color>
+    <color name="coral">#F45B36</color>
+    <color name="coral_hover">#E94B29</color>
+    <color name="coral_soft">#FFF0E9</color>
+    <color name="pink">#F5B4C7</color>
+    <color name="peach">#F8D2A6</color>
+    <color name="lavender">#D8D5F2</color>
+    <color name="yellow">#F5D66B</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="card">#FFFFFF</color>
+    <color name="muted">#929197</color>
+    <color name="muted_alt">#A5A5A9</color>
+    <color name="border">#ECEBED</color>
+    <color name="on_accent">#FFFFFF</color>
+</resources>

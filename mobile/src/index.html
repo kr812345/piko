@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Piko</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="/main.js" defer></script>
+  </head>
+  <body>
+    <div id="intro-overlay" class="intro-overlay" aria-hidden="false">
+      <div class="intro-mark" aria-hidden="true"></div>
+      <div class="intro-word">piko</div>
+    </div>
+
+    <div id="gate-overlay" class="gate-overlay hidden" aria-hidden="true">
+      <div class="gate-card">
+        <div class="gate-title">Download the brain</div>
+        <p id="gate-body" class="gate-body">
+          A model that fits this device. Progress stays visible while the download runs.
+        </p>
+        <div id="gate-progress-wrap" class="progress-bar-container gate-progress hidden">
+          <div id="gate-progress-fill" class="progress-bar-fill"></div>
+        </div>
+        <div id="gate-progress-label" class="progress-label gate-progress-label hidden"></div>
+        <div id="gate-error" class="gate-error hidden"></div>
+        <button id="gate-primary" class="start-btn" type="button">Download</button>
+        <button id="gate-secondary" class="start-btn secondary hidden" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div id="permission-bar" class="permission-bar hidden">
+      <span>Microphone access is needed to listen.</span>
+      <button id="grant-perm-btn" type="button">Grant</button>
+    </div>
+
+    <div id="app-shell" class="app-shell">
+      <header class="home-header">
+        <div class="tip-row">
+          <span id="tip-text" class="tip-text">Settings live in the menu below</span>
+          <button id="settings-btn" class="icon-btn" type="button" aria-label="Settings">⚙</button>
+        </div>
+        <div id="brand-wordmark" class="title">piko</div>
+        <div id="status-badge" class="status-badge">Ready</div>
+      </header>
+
+      <main class="stage">
+        <section id="voice-home" class="voice-home">
+          <button id="voice-btn" class="talk-btn" type="button" aria-label="Listen">
+            <span class="voice-dot"></span>
+          </button>
+          <p id="voice-hint" class="voice-hint">Tap to listen</p>
+        </section>
+
+        <section id="chat-log" class="chat-log hidden" aria-live="polite"></section>
+      </main>
+
+      <footer class="composer">
+        <div id="attach-chip" class="attach-chip hidden"></div>
+        <form id="text-form" class="composer-bar">
+          <button id="attach-btn" class="icon-btn ghost" type="button" aria-label="Attach a file">📎</button>
+          <input id="prompt-input" type="text" placeholder="Write something" autocomplete="off" />
+          <button id="send-btn" class="send-btn" type="submit" aria-label="Send">➤</button>
+        </form>
+        <p id="error-banner" class="error-banner hidden"></p>
+        <input id="file-input" type="file" class="hidden-file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv" />
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mono uses DayNight + values-night colors; keep status icons light. -->
+    <style name="Theme.Piko" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/coral</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/coral_soft</item>
+        <item name="colorSecondary">@color/lavender</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/muted</item>
+        <item name="android:statusBarColor">@color/canvas</item>
+        <item name="android:navigationBarColor">@color/canvas</item>
+        <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="fontFamily">@font/dm_sans</item>
+        <item name="materialButtonStyle">@style/Widget.Piko.Button</item>
+        <item name="editTextStyle">@style/Widget.Piko.EditText</item>
+    </style>
+</resources>

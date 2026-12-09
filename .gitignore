@@ -1,0 +1,54 @@
+# Python
+data/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets / signing / env
+mobile/signing/*.jks
+mobile/signing/*.keystore
+mobile/signing/keystore.properties
+android/signing/*.jks
+android/signing/*.keystore
+android/signing/keystore.properties
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
+
+# Build outputs & APK artifacts (site/downloads keeps .gitkeep only)
+dist-apk/
+*.apk
+*.aab
+*.apk.idsig
+mobile/app-signed.apk
+mobile/app-signed.apk.idsig
+mobile/src-tauri/target/
+mobile/node_modules/
+android/.gradle/
+android/app/build/
+android/app/.cxx/
+android/local.properties
+android/.kotlin/
+**/.kotlin/
+android/build/
+# Vendored via scripts/fetch-llama-cpp.sh (nested clone; do not commit as gitlink)
+android/third_party/llama.cpp/
+
+# Local tooling
+.tools/
+
+# Models (large binaries — keep locally, do not commit)
+models/*.gguf
+*.gguf
+*.onnx
+
+# Editor / agent noise
+.DS_Store
+.idea/
+*.sw?
+.markdown-collab/
+.claude/
+.cursor/

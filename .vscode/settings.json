@@ -1,0 +1,13 @@
+{
+  "remote.autoForwardPorts": false,
+  "remote.autoForwardPortsSource": "output",
+  "remote.portsAttributes": {
+    "*": {
+      "onAutoForward": "ignore"
+    },
+    "18765": {
+      "label": "piko control",
+      "onAutoForward": "ignore"
+    }
+  }
+}

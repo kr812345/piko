@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:background="@drawable/bg_hero_wash" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="28dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/backButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/back"
+                android:padding="10dp"
+                android:src="@drawable/ic_back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/cormorant_garamond"
+                android:text="@string/settings"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/text_section" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="24dp"
+            android:layout_weight="1"
+            android:fadeScrollbars="true"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/cormorant_garamond"
+                    android:text="@string/settings_theme_title"
+                    android:textColor="@color/ink"
+                    android:textSize="@dimen/text_card" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/themeLightChip"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_theme_chip"
+                        android:fontFamily="@font/dm_sans"
+                        android:gravity="center"
+                        android:text="@string/settings_theme_light"
+                        android:textColor="@color/theme_chip_text"
+                        android:textSize="@dimen/text_button" />
+
+                    <TextView
+                        android:id="@+id/themeMonoChip"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_theme_chip"
+                        android:fontFamily="@font/dm_sans"
+                        android:gravity="center"
+                        android:text="@string/settings_theme_mono"
+                        android:textColor="@color/theme_chip_text"
+                        android:textSize="@dimen/text_button" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:fontFamily="@font/cormorant_garamond"
+                    android:text="@string/settings_model_title"
+                    android:textColor="@color/ink"
+                    android:textSize="@dimen/text_card" />
+
+                <TextView
+                    android:id="@+id/modelStatusText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_card"
+                    android:elevation="2dp"
+                    android:fontFamily="@font/dm_sans"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="18dp"
+                    android:textColor="@color/ink"
+                    android:textSize="@dimen/text_body"
+                    tools:text="Qwen3 1.7B · Ready" />
+
+                <Button
+                    android:id="@+id/downloadModelButton"
+                    style="@style/Widget.Piko.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/settings_download_model" />
+
+                <Button
+                    android:id="@+id/deleteModelButton"
+                    style="@style/Widget.Piko.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/settings_delete_model" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:fontFamily="@font/cormorant_garamond"
+                    android:text="@string/settings_memory_title"
+                    android:textColor="@color/ink"
+                    android:textSize="@dimen/text_card" />
+
+                <TextView
+                    android:id="@+id/memoryUsageText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/dm_sans"
+                    android:textColor="@color/muted"
+                    android:textSize="@dimen/text_caption"
+                    tools:text="12 KB / 128 KB · 4 facts" />
+
+                <TextView
+                    android:id="@+id/memoryListText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_card"
+                    android:elevation="2dp"
+                    android:fontFamily="@font/dm_sans"
+                    android:lineSpacingExtra="4dp"
+                    android:minHeight="96dp"
+                    android:padding="18dp"
+                    android:textColor="@color/ink"
+                    android:textSize="@dimen/text_body"
+                    tools:text="• prefers short replies" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:fontFamily="@font/cormorant_garamond"
+                    android:text="@string/settings_data_title"
+                    android:textColor="@color/ink"
+                    android:textSize="@dimen/text_card" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/dm_sans"
+                    android:text="@string/settings_delete_all_hint"
+                    android:textColor="@color/muted"
+                    android:textSize="@dimen/text_caption" />
+
+                <Button
+                    android:id="@+id/deleteAllDataButton"
+                    style="@style/Widget.Piko.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/settings_delete_all" />
+
+                <TextView
+                    android:id="@+id/settingsBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:fontFamily="@font/dm_sans"
+                    android:gravity="center"
+                    android:textColor="@color/coral"
+                    android:textSize="@dimen/text_caption"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+</FrameLayout>

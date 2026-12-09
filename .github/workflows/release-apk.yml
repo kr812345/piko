@@ -1,0 +1,129 @@
+name: Release APK
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0). Created if missing."
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK and CMake
+        run: |
+          sdkmanager --install "ndk;27.2.12479018" "cmake;3.31.6" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Fetch pinned llama.cpp
+        working-directory: .
+        run: |
+          chmod +x scripts/fetch-llama-cpp.sh
+          ./scripts/fetch-llama-cpp.sh
+
+      - name: Resolve release tag
+        id: meta
+        working-directory: .
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Decode release keystore (optional)
+        id: signing
+        working-directory: .
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ] && [ -n "$SIGNING_STORE_PASSWORD" ] && [ -n "$SIGNING_KEY_ALIAS" ] && [ -n "$SIGNING_KEY_PASSWORD" ]; then
+            mkdir -p android/signing
+            echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > android/signing/piko-release.jks
+            {
+              echo "storeFile=piko-release.jks"
+              echo "storePassword=${SIGNING_STORE_PASSWORD}"
+              echo "keyAlias=${SIGNING_KEY_ALIAS}"
+              echo "keyPassword=${SIGNING_KEY_PASSWORD}"
+            } > android/signing/keystore.properties
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "Using signed release build"
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "Signing secrets missing — building debug APK (not for Play Store)"
+          fi
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          if [ "${{ steps.signing.outputs.mode }}" = "release" ]; then
+            ./gradlew :app:assembleRelease --no-daemon
+          else
+            ./gradlew :app:assembleDebug --no-daemon
+          fi
+
+      - name: Stage piko.apk
+        id: apk
+        run: |
+          if [ "${{ steps.signing.outputs.mode }}" = "release" ]; then
+            SRC=$(find app/build/outputs/apk/release -name '*.apk' ! -name '*-unsigned.apk' | head -n1)
+            LABEL="signed release"
+          else
+            SRC=$(find app/build/outputs/apk/debug -name '*.apk' | head -n1)
+            LABEL="debug CI build (not Play-ready)"
+          fi
+          if [ -z "$SRC" ] || [ ! -f "$SRC" ]; then
+            echo "APK not found under app/build/outputs/apk"
+            find app/build/outputs -type f -name '*.apk' || true
+            exit 1
+          fi
+          cp "$SRC" "$GITHUB_WORKSPACE/piko.apk"
+          echo "path=${GITHUB_WORKSPACE}/piko.apk" >> "$GITHUB_OUTPUT"
+          echo "label=${LABEL}" >> "$GITHUB_OUTPUT"
+          ls -lh "$GITHUB_WORKSPACE/piko.apk"
+
+      - name: Create GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.tag }}
+          body: |
+            Piko Android APK (`piko.apk`).
+
+            Build: **${{ steps.apk.outputs.label }}**
+
+            Stable download URL:
+            `https://github.com/${{ github.repository }}/releases/latest/download/piko.apk`
+
+            Play Store / public distribution should use a **signed release** APK.
+            Configure repository secrets `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`,
+            `SIGNING_KEY_ALIAS`, and `SIGNING_KEY_PASSWORD` to ship signed builds from CI.
+          files: ${{ steps.apk.outputs.path }}
+          fail_on_unmatched_files: true
+          generate_release_notes: true

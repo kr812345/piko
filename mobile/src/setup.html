@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Piko Setup</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="setup-container">
+      <div class="setup-card">
+        <div class="setup-brand">piko</div>
+        <h1 class="setup-title">Settings</h1>
+        <p class="setup-desc" id="setup-desc">
+          Choose how this build talks. On-device GGUF download is real when Tauri can reach the network.
+          A laptop brain (Ollama) is optional for emulator testing — never pretended as a finished local model.
+        </p>
+
+        <div id="capability-list" class="capability-list"></div>
+
+        <div id="progress-bar-container" class="progress-bar-container">
+          <div id="progress-bar-fill" class="progress-bar-fill"></div>
+        </div>
+        <div id="progress-label" class="progress-label">Preparing download…</div>
+        <div id="setup-error" class="gate-error hidden"></div>
+
+        <button id="start-btn" class="start-btn" type="button">Download on-device model</button>
+        <button id="skip-btn" class="start-btn secondary" type="button">Use laptop brain</button>
+        <button id="back-btn" class="start-btn secondary" type="button">Back</button>
+      </div>
+    </div>
+
+    <script type="module">
+      const hasTauri = Boolean(window.__TAURI__?.core?.invoke);
+      const invoke = hasTauri ? window.__TAURI__.core.invoke : null;
+      const listen = hasTauri ? window.__TAURI__.event.listen : null;
+
+      const startBtn = document.getElementById("start-btn");
+      const skipBtn = document.getElementById("skip-btn");
+      const backBtn = document.getElementById("back-btn");
+      const progressContainer = document.getElementById("progress-bar-container");
+      const progressFill = document.getElementById("progress-bar-fill");
+      const progressLabel = document.getElementById("progress-label");
+      const setupError = document.getElementById("setup-error");
+      const capabilityList = document.getElementById("capability-list");
+      const setupDesc = document.getElementById("setup-desc");
+
+      function showError(message) {
+        setupError.textContent = message;
+        setupError.classList.remove("hidden");
+      }
+
+      function clearError() {
+        setupError.textContent = "";
+        setupError.classList.add("hidden");
+      }
+
+      capabilityList.innerHTML = [
+        `Tauri bridge: ${hasTauri ? "yes" : "no"}`,
+        `On-device download: ${hasTauri ? "available" : "not in browser"}`,
+        "Multimodal files: not supported yet",
+      ]
+        .map((line) => `<div class="capability-item">${line}</div>`)
+        .join("");
+
+      if (!hasTauri) {
+        setupDesc.textContent =
+          "This page is running without Tauri. On-device model download and inference aren’t available here. Use the Android APK for the full local flow.";
+        startBtn.disabled = true;
+        skipBtn.disabled = true;
+      }
+
+      async function goToApp() {
+        window.location.href = "index.html";
+      }
+
+      if (hasTauri) {
+        invoke("check_model_status")
+          .then((installed) => {
+            if (installed) {
+              startBtn.textContent = "On-device model ready";
+              startBtn.disabled = true;
+            }
+          })
+          .catch((e) => showError(String(e)));
+
+        listen("model-download-progress", (event) => {
+          const payload = event.payload;
+          progressFill.style.width = `${payload.percentage}%`;
+          const mb = (payload.downloaded / (1024 * 1024)).toFixed(1);
+          const totalMb = (payload.total / (1024 * 1024)).toFixed(1);
+          progressLabel.innerText = `Downloading: ${payload.percentage}% (${mb} MB / ${totalMb} MB)`;
+        });
+
+        listen("model-download-complete", () => {
+          progressLabel.innerText = "Model file ready.";
+          window.setTimeout(goToApp, 800);
+        });
+      }
+
+      skipBtn.addEventListener("click", async () => {
+        clearError();
+        if (!hasTauri) return;
+        try {
+          await invoke("update_brain_config", {
+            endpoint: "http://127.0.0.1:11434",
+            model: "qwen2.5:1.5b",
+          });
+          goToApp();
+        } catch (e) {
+          showError(`Laptop brain config failed: ${e}`);
+        }
+      });
+
+      startBtn.addEventListener("click", async () => {
+        clearError();
+        if (!hasTauri) return;
+        startBtn.style.display = "none";
+        skipBtn.style.display = "none";
+        progressContainer.style.display = "block";
+        progressLabel.style.display = "block";
+        try {
+          await invoke("start_model_download");
+        } catch (err) {
+          showError(`Download failed: ${err}`);
+          startBtn.style.display = "block";
+          skipBtn.style.display = "block";
+          progressContainer.style.display = "none";
+          progressLabel.style.display = "none";
+        }
+      });
+
+      backBtn.addEventListener("click", goToApp);
+    </script>
+  </body>
+</html>

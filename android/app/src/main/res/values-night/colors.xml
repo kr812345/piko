@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mono / noir — high-contrast B&W. Selected via ThemePrefs THEME_MONO → night mode. -->
+    <color name="canvas">#0E0E10</color>
+    <color name="bg">#0E0E10</color>
+    <color name="ink">#F5F5F7</color>
+    <color name="ink_alt">#EDEDEF</color>
+    <!-- Primary fills become light; on_accent is dark text for editorial white pills. -->
+    <color name="accent">#F5F5F7</color>
+    <color name="coral">#F5F5F7</color>
+    <color name="coral_hover">#E4E4E8</color>
+    <color name="coral_soft">#1C1C1F</color>
+    <!-- Desaturated greys so hero wash / accents stay monochrome. -->
+    <color name="pink">#3A3A3E</color>
+    <color name="peach">#2E2E32</color>
+    <color name="lavender">#2A2A2E</color>
+    <color name="yellow">#48484C</color>
+    <color name="surface">#17171A</color>
+    <color name="card">#17171A</color>
+    <color name="muted">#9A9A9F</color>
+    <color name="muted_alt">#7E7E84</color>
+    <color name="border">#2A2A2E</color>
+    <color name="on_accent">#0E0E10</color>
+</resources>

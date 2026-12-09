@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      DayNight parent so ThemePrefs can map Light → MODE_NIGHT_NO and Mono → MODE_NIGHT_YES.
+      values-night/colors.xml supplies the Mono palette. Themes beyond these two will need
+      explicit Theme.Piko.* styles rather than another night qualifier.
+    -->
+    <style name="Theme.Piko" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/coral</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/coral_soft</item>
+        <item name="colorSecondary">@color/lavender</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/muted</item>
+        <item name="android:statusBarColor">@color/canvas</item>
+        <item name="android:navigationBarColor">@color/canvas</item>
+        <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="fontFamily">@font/dm_sans</item>
+        <item name="materialButtonStyle">@style/Widget.Piko.Button</item>
+        <item name="editTextStyle">@style/Widget.Piko.EditText</item>
+    </style>
+
+    <style name="Widget.Piko.Button" parent="Widget.Material3.Button">
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="cornerRadius">@dimen/radius_pill</item>
+        <item name="backgroundTint">@color/coral</item>
+        <item name="android:textColor">@color/on_accent</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.Piko.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="cornerRadius">@dimen/radius_pill</item>
+        <item name="strokeColor">@color/border</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="Widget.Piko.Button.Talk" parent="Widget.Piko.Button">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">56dp</item>
+    </style>
+
+    <style name="Widget.Piko.EditText" parent="Widget.AppCompat.EditText">
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+
+    <style name="TextAppearance.Piko.Brand" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/cormorant_garamond</item>
+        <item name="android:fontFamily">@font/cormorant_garamond</item>
+        <item name="android:textSize">@dimen/text_hero</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="TextAppearance.Piko.Section" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/cormorant_garamond</item>
+        <item name="android:fontFamily">@font/cormorant_garamond</item>
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.Piko.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/dm_sans</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.Piko.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/dm_sans</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+</resources>

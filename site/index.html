@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Piko — a voice that stays on the phone</title>
+  <meta name="description" content="Piko is a local voice agent for Android. It measures the phone, downloads a tool-calling model that fits, and speaks back. Sideload the APK. No Play Store." />
+  <link rel="stylesheet" href="tokens.css" />
+  <script src="config.js"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F45B36'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5F5F7'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --paper: var(--piko-canvas);
+      --ink: var(--piko-ink);
+      --coral: var(--piko-coral);
+      --coral-deep: var(--piko-coral-hover);
+      --muted: var(--piko-muted);
+      --line: var(--piko-border);
+      --card: var(--piko-surface);
+      --shadow: var(--piko-shadow-card);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: var(--piko-gradient-hero);
+      background-repeat: no-repeat;
+      background-size: 100% 520px;
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.5;
+      letter-spacing: -0.011em;
+    }
+    a { color: inherit; }
+    img { max-width: 100%; }
+
+    .wrap {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-height: 56px;
+      padding: 8px 10px 8px 22px;
+      margin-top: 14px;
+      border-radius: var(--piko-radius-pill);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(41, 40, 46, 0.06);
+      box-shadow: var(--piko-shadow-soft);
+      transition: background-color var(--piko-duration) var(--piko-ease),
+                  border-color var(--piko-duration) var(--piko-ease),
+                  box-shadow var(--piko-duration) var(--piko-ease);
+    }
+    .nav.is-stuck {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: rgba(41, 40, 46, 0.08);
+      box-shadow: var(--piko-shadow-card);
+    }
+    .mark {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      margin-left: auto;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color var(--piko-duration-fast) var(--piko-ease);
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--piko-radius-pill);
+      background: var(--coral);
+      color: var(--piko-on-accent);
+      text-decoration: none;
+      font-size: var(--piko-text-button);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+      box-shadow: var(--piko-shadow-accent);
+      transition: background-color var(--piko-duration) var(--piko-ease), transform var(--piko-duration-fast) var(--piko-ease);
+    }
+    .btn:hover { background: var(--coral-deep); }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible, .nav a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+    .btn-ink {
+      background: var(--ink);
+      box-shadow: none;
+    }
+    .btn-ink:hover { background: var(--piko-ink-alt); }
+    .btn-lg { min-height: 52px; padding: 0 22px; font-size: 16px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+      gap: 40px;
+      align-items: center;
+      padding: 28px 0 72px;
+    }
+    .kicker {
+      margin: 0 0 18px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--coral-deep);
+      font-weight: 560;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: clamp(64px, 7.4vw, 112px);
+      line-height: 0.88;
+      letter-spacing: -0.045em;
+    }
+    h1 em {
+      font-style: italic;
+      font-weight: 700;
+    }
+    .lede {
+      max-width: 460px;
+      margin: 28px 0 0;
+      font-size: 18px;
+      color: var(--muted);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 18px;
+      margin-top: 28px;
+    }
+    .fine {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0 8px;
+    }
+    .blob {
+      position: absolute;
+      right: 18%;
+      top: 36px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--piko-peach), var(--coral) 62%, var(--coral-deep));
+      z-index: 0;
+    }
+    .phone {
+      position: relative;
+      z-index: 1;
+      width: 300px;
+      height: 620px;
+      padding: 12px;
+      border-radius: 36px;
+      background: #1c1917;
+      box-shadow: var(--shadow);
+      transform: rotate(-2.5deg);
+    }
+    .screen {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 26px;
+      background: var(--paper);
+      background-image: var(--piko-gradient-hero);
+      background-repeat: no-repeat;
+      background-size: 100% 46%;
+      padding: 18px 14px 14px;
+      color: var(--ink);
+    }
+    .mock-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mock-word {
+      margin: 0;
+      margin-right: auto;
+      font-family: var(--serif);
+      font-size: 34px;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .mock-tip {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+    .mock-tip-arrow {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+    }
+    .mock-settings {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--piko-shadow-soft);
+    }
+    .mock-settings svg {
+      width: 15px;
+      height: 15px;
+      fill: var(--ink);
+    }
+    .mock-voice {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 8px 0 4px;
+    }
+    .mock-mic-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+    }
+    .mock-mic-halo {
+      position: absolute;
+      inset: -10px;
+      border-radius: 58% 42% 52% 48% / 48% 55% 45% 52%;
+      background: var(--coral);
+      opacity: 0.14;
+    }
+    .mock-mic {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 63% 37% 54% 46% / 55% 45% 55% 45%;
+      background: var(--coral);
+      box-shadow: var(--piko-shadow-accent);
+      display: grid;
+      place-items: center;
+    }
+    .mock-mic svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--piko-on-accent);
+    }
+    .mock-voice-hint {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+    .mock-composer {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: var(--piko-radius-xl);
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--piko-shadow-soft);
+    }
+    .mock-attach,
+    .mock-send {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+    }
+    .mock-attach svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--ink);
+    }
+    .mock-field {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 2px;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mock-send {
+      background: var(--coral);
+      box-shadow: 0 4px 12px rgba(244, 91, 54, 0.28);
+    }
+    .mock-send svg {
+      width: 15px;
+      height: 15px;
+      fill: var(--piko-on-accent);
+    }
+    .caption {
+      position: relative;
+      z-index: 1;
+      margin: 16px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .band {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 28px;
+      padding: 84px 0;
+      border-top: 1px solid var(--line);
+    }
+    .idx {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--coral-deep);
+      font-weight: 560;
+    }
+    .idx span {
+      display: block;
+      margin-top: 8px;
+      color: var(--ink);
+      letter-spacing: 0.18em;
+    }
+    h2 {
+      margin: 0 0 16px;
+      font-family: var(--serif);
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 400;
+      letter-spacing: -0.035em;
+      line-height: 0.95;
+    }
+    .band p { margin: 0; max-width: 62ch; }
+    .band p + p { margin-top: 14px; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .step {
+      padding-top: 14px;
+      border-top: 1px solid var(--ink);
+    }
+    .step b {
+      display: block;
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+    }
+    .step p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .tools {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .tools li {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 12px;
+      align-items: baseline;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+    .tools li:last-child { border-bottom: 1px solid var(--line); }
+    .tools em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 20px;
+      color: var(--coral-deep);
+    }
+    .tools strong { font-weight: 560; }
+    .tools span { color: var(--muted); }
+
+    .fit {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      margin-top: 8px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--piko-radius-lg);
+      padding: 22px;
+      box-shadow: var(--piko-shadow-soft);
+    }
+    .panel h3 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 400;
+    }
+    .panel p { color: var(--muted); font-size: 15px; }
+    .panel ul { margin: 12px 0 0; padding-left: 18px; color: var(--ink); }
+    .panel li { margin: 6px 0; }
+
+    .get {
+      margin: 10px 0 40px;
+      padding: 48px 40px;
+      border-radius: var(--piko-radius-xl);
+      background: var(--ink);
+      color: var(--piko-canvas);
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 24px;
+      align-items: end;
+    }
+    .get h2 { color: var(--piko-canvas); }
+    .get p { color: rgba(245, 245, 247, 0.72); }
+    .get .btn { background: var(--coral); }
+    .checklist {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 15px;
+    }
+    .checklist li {
+      padding: 10px 0;
+      border-top: 1px solid rgba(244, 239, 230, 0.16);
+    }
+
+    details {
+      border-top: 1px solid var(--line);
+      padding: 16px 0;
+    }
+    details:last-of-type { border-bottom: 1px solid var(--line); }
+    summary {
+      cursor: pointer;
+      font-weight: 560;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-family: var(--serif); font-size: 24px; font-weight: 400; }
+    details[open] summary::after { content: "–"; }
+    details p { margin: 10px 0 4px; color: var(--muted); }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 28px 0 40px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .wrap { width: min(100% - 32px, 1180px); }
+      .nav {
+        top: 10px;
+        margin-top: 10px;
+        gap: 12px;
+        min-height: 52px;
+        padding: 6px 8px 6px 18px;
+      }
+      .nav-links { display: none; }
+      .hero, .band, .fit, .get, .steps { grid-template-columns: 1fr; }
+      .hero { padding-top: 18px; }
+      h1 { font-size: clamp(52px, 16vw, 84px); }
+      .hero-actions { flex-direction: column; align-items: flex-start; }
+      .stage { margin-top: 8px; }
+      .phone { transform: none; }
+      .blob { right: auto; left: 50%; margin-left: 40px; }
+      .get { padding: 28px 22px; }
+      footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .phone { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav" id="top">
+      <a class="mark" href="#top">piko</a>
+      <nav class="nav-links" aria-label="Page">
+        <a href="#how">How</a>
+        <a href="#tools">Tools</a>
+        <a href="#fit">Fit</a>
+        <a href="#get">Download</a>
+      </nav>
+      <a class="btn js-apk" href="downloads/piko.apk" download="piko.apk">Download APK</a>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="kicker">N°000 · On the device</p>
+        <h1>The model<br>fits the phone.<br><em>Then it listens.</em></h1>
+        <p class="lede">Piko is a voice agent that lives in an Android app. It reads free memory, downloads a tool-calling model that fits, and answers out loud. Nothing here is listed on the Play Store.</p>
+        <div class="hero-actions">
+          <a class="btn btn-lg js-apk" href="downloads/piko.apk" download="piko.apk">Download the APK</a>
+          <span class="fine">From GitHub Releases · Android 8 or newer · arm64</span>
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="blob"></div>
+        <div class="phone">
+          <div class="screen">
+            <div class="mock-top">
+              <p class="mock-word">piko</p>
+              <p class="mock-tip">swipe left</p>
+              <span class="mock-tip-arrow" aria-hidden="true">←</span>
+              <div class="mock-settings" title="Settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.89 2h-3.78a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.05.24.25.42.49.42h3.78c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.22.09.47 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+              </div>
+            </div>
+            <div class="mock-voice">
+              <div class="mock-mic-wrap">
+                <div class="mock-mic-halo"></div>
+                <div class="mock-mic" title="Listen">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M18 11a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.91V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.09A6 6 0 0 0 18 11z"/></svg>
+                </div>
+              </div>
+              <p class="mock-voice-hint">Tap to listen</p>
+            </div>
+            <div class="mock-composer">
+              <div class="mock-attach" title="Attach a file">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 6.5v9.2a4.5 4.5 0 0 1-9 0V6.8a2.8 2.8 0 0 1 5.6 0v8.4a1.1 1.1 0 1 1-2.2 0V7.8a1 1 0 1 0-2 0v7.4a3.1 3.1 0 0 0 6.2 0V6.8a4.8 4.8 0 0 0-9.6 0v8.9a6.5 6.5 0 0 0 13 0V6.5a1 1 0 1 0-2 0z"/></svg>
+              </div>
+              <div class="mock-field">Write something</div>
+              <div class="mock-send" title="Send">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 11.2l16.2-7.2c.9-.4 1.7.4 1.3 1.3l-7.2 16.2c-.4.9-1.7.8-2 0l-2.1-6.3-6.3-2.1c-.8-.3-.9-1.6.1-1.9zM9.9 13.2l1.4 4.1 4.7-10.6-10.6 4.7 4.5 1.8z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="caption">Home, ready to listen.</p>
+      </div>
+    </section>
+
+    <section class="band" id="what">
+      <p class="idx">N°001 <span>What</span></p>
+      <div>
+        <h2>One turn. One action. A short reply.</h2>
+        <p>You talk, or you type. Piko may call a single tool, send that result back once, and then speak. The same loop can take a network brain later. This build leaves that switched off.</p>
+      </div>
+    </section>
+
+    <section class="band" id="how">
+      <p class="idx">N°002 <span>How</span></p>
+      <div>
+        <h2>It measures first, then it downloads.</h2>
+        <div class="steps">
+          <article class="step">
+            <b>01 Probe</b>
+            <p>Free RAM, free storage, and the CPU. Advertised memory is ignored. The runtime has to fit in what is actually free.</p>
+          </article>
+          <article class="step">
+            <b>02 Choose</b>
+            <p>A comfortable phone is offered Qwen3 4B. A tighter one gets Qwen3 1.7B, then Qwen2.5 1.5B. If even that does not fit, Piko downloads nothing.</p>
+          </article>
+          <article class="step">
+            <b>03 Speak</b>
+            <p>Load the brain, then talk. Speech stays on Android unless the phone still has room for a local recognizer and Kokoro.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="tools">
+      <p class="idx">N°003 <span>Hands</span></p>
+      <div>
+        <h2>Actions the phone can do offline.</h2>
+        <ul class="tools">
+          <li><em>01</em><div><strong>Clock and notes.</strong> <span>The time, a note you can list, complete, or delete.</span></div></li>
+          <li><em>02</em><div><strong>Alarm and timer.</strong> <span>Handed to the system clock, so they survive after Piko closes.</span></div></li>
+          <li><em>03</em><div><strong>Light, sound, brightness.</strong> <span>The flashlight, media volume, and screen brightness when the system allows it.</span></div></li>
+          <li><em>04</em><div><strong>Open and play.</strong> <span>Launch an installed app, or play audio already on the phone.</span></div></li>
+          <li><em>05</em><div><strong>Date, math, status.</strong> <span>A weekday or an interval, a calculation, battery and free storage.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band" id="fit">
+      <p class="idx">N°004 <span>Fit</span></p>
+      <div>
+        <h2>A small phone still gets a brain.</h2>
+        <div class="fit">
+          <article class="panel">
+            <h3>Tight</h3>
+            <p>About 3 GB free is enough for Qwen3 1.7B. Speech stays on the Android recognizer and the Android voice, so the model keeps the memory.</p>
+            <ul>
+              <li>Thinking is allowed on the tool decision, with a short cap.</li>
+              <li>Kokoro and the streaming recognizer are not offered.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Comfortable</h3>
+            <p>About 3.5 GB free, and storage for the file plus a cushion, can take Qwen3 4B. Leftover room may offer Kokoro and a local recognizer. Both stay optional.</p>
+            <ul>
+              <li>The model runs on CPU.</li>
+              <li>If the phone is too small, the screen says so and downloads nothing.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="limits">
+      <p class="idx">N°005 <span>Limits</span></p>
+      <div>
+        <h2>This build does not place calls.</h2>
+        <p>Calls, texts, and WhatsApp are not in the phone app. The first launch needs a network once, to fetch the model. After that file is on the phone, the brain does not call out. Brightness changes need the system write setting. The flashlight asks for the camera.</p>
+      </div>
+    </section>
+
+    <section class="band" id="ask">
+      <p class="idx">N°006 <span>Questions</span></p>
+      <div>
+        <h2>Before you sideload it.</h2>
+        <details>
+          <summary>Why is there no Play Store button?</summary>
+          <p>The app is distributed as an APK you install yourself. Android will ask you to allow this source. That prompt is the store.</p>
+        </details>
+        <details>
+          <summary>What do I install, and what downloads later?</summary>
+          <p>The APK is the app, about 46 MB. The language model is separate and larger. On a tight phone that file is Qwen3 1.7B, a little over 1 GB. After the logo intro, Piko asks you to download the brain if it is missing. The download keeps going when the screen locks, then the model loads before home.</p>
+        </details>
+        <details>
+          <summary>Which phones?</summary>
+          <p>Android 8 or newer, arm64. The same APK also carries an x86_64 build for an emulator. A phone that cannot hold the smallest tool-calling model is told so, and nothing is downloaded.</p>
+        </details>
+        <details>
+          <summary>Does the reply leave the phone?</summary>
+          <p>The on-device model runs inside the app. A remote brain exists in the code and is switched off. This release does not select it.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="get" id="get">
+      <div>
+        <p class="kicker" style="color:var(--piko-peach)">N°007 · The file</p>
+        <h2>Install it from here.</h2>
+        <p>Download the APK, open it, and allow installation from this source. Piko opens with a short intro, then a download gate if the brain is missing.</p>
+        <p style="margin-top:22px">
+          <a class="btn btn-lg js-apk" href="downloads/piko.apk" download="piko.apk">Download piko.apk</a>
+        </p>
+      </div>
+      <ol class="checklist">
+        <li>1 · Download the APK on the phone, or copy it across.</li>
+        <li>2 · Open the file and allow this source.</li>
+        <li>3 · Confirm the model download. It continues with the screen off.</li>
+        <li>4 · Wait for load, then listen, type, or open settings.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <span>piko · local voice agent</span>
+      <span>Not published on the Play Store.</span>
+    </footer>
+  </div>
+  <script>
+    const nav = document.querySelector(".nav");
+    const onScroll = () => nav.classList.toggle("is-stuck", window.scrollY > 8);
+    onScroll();
+    document.addEventListener("scroll", onScroll, { passive: true });
+
+    const apkUrl = (window.PIKO && window.PIKO.apkUrl) || "downloads/piko.apk";
+    document.querySelectorAll("a.js-apk").forEach((a) => {
+      a.setAttribute("href", apkUrl);
+      a.removeAttribute("download");
+    });
+  </script>
+</body>
+</html>

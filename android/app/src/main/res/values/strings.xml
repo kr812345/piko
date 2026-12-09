@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">piko</string>
+    <string name="brain_channel">Piko brain</string>
+    <string name="brain_notification">Piko is holding the on-device brain</string>
+    <string name="download_channel">Piko download</string>
+    <string name="download_notification">Downloading the model. You can lock the phone.</string>
+    <string name="download_cancel">Cancel download</string>
+
+    <string name="tip_swipe_settings">swipe left</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_mono">Mono</string>
+
+    <string name="settings_model_title">Model</string>
+    <string name="settings_download_model">Download model</string>
+    <string name="settings_delete_model">Delete model</string>
+    <string name="settings_model_ready">%1$s · ready</string>
+    <string name="settings_model_missing">%1$s · not on device</string>
+    <string name="settings_model_none">No model fits this phone right now.</string>
+    <string name="settings_model_deleted">Model removed.</string>
+    <string name="settings_memory_title">Local memory</string>
+    <string name="settings_memory_empty">Nothing stored yet. piko can remember short facts here.</string>
+    <string name="settings_memory_usage">%1$s / %2$s · %3$d facts</string>
+    <string name="settings_data_title">Data</string>
+    <string name="settings_delete_all">Delete all local data</string>
+    <string name="settings_delete_all_hint">Clears notes, memory, caches, and temp files. Model files stay until you delete them above.</string>
+
+    <string name="status_listening">Listening</string>
+    <string name="status_speaking">Speaking</string>
+    <string name="status_loading">Loading</string>
+    <string name="status_downloading">Downloading</string>
+    <string name="status_error">Error</string>
+
+    <string name="voice_listen">Listen</string>
+    <string name="voice_tap_hint">Tap to listen</string>
+    <string name="voice_tap_stop">Tap to stop</string>
+    <string name="composer_hint">Write something</string>
+    <string name="attach_file">Attach a file</string>
+    <string name="send">Send</string>
+
+    <string name="gate_title">Download the brain</string>
+    <string name="gate_body">A model that fits this phone. The download keeps going if you lock the screen.</string>
+    <string name="gate_download">Download</string>
+    <string name="gate_continue">Continue download</string>
+    <string name="gate_retry">Try again</string>
+    <string name="gate_cancel">Cancel</string>
+    <string name="gate_loading">Opening the model…</string>
+    <string name="gate_load_retry">Retry load</string>
+    <string name="gate_no_model">No model fits this phone right now.</string>
+    <string name="gate_no_network">Connect to the internet, then try again.</string>
+    <string name="gate_no_space">Not enough free storage for this model.</string>
+
+    <string name="err_empty_message">Write something first.</string>
+    <string name="err_mic_permission">Microphone permission is needed to listen.</string>
+    <string name="err_storage_permission">Storage permission is needed for that file.</string>
+    <string name="err_attach_type">That file type isn’t supported.</string>
+    <string name="err_attach_size">That file is too large (max 20 MB).</string>
+    <string name="err_attach_read">Couldn’t read that file.</string>
+    <string name="err_multimodal">This brain can’t read files yet. Text and voice only.</string>
+    <string name="err_brain_missing">The brain isn’t ready yet.</string>
+    <string name="err_listen_empty">Nothing came through.</string>
+    <string name="err_generic">Something went wrong. Try again.</string>
+</resources>
