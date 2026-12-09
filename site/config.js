@@ -6,6 +6,11 @@
   var owner = DEFAULT_OWNER;
   var repo = DEFAULT_REPO;
   var host = typeof location !== "undefined" ? location.hostname : "";
+  var local =
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "0.0.0.0" ||
+    host === "";
 
   var pages = host.match(/^([^.]+)\.github\.io$/i);
   if (pages) {
@@ -14,14 +19,18 @@
     if (parts.length) repo = parts[0];
   }
 
+  var releaseUrl =
+    "https://github.com/" +
+    owner +
+    "/" +
+    repo +
+    "/releases/latest/download/piko.apk";
+
   window.PIKO = {
     owner: owner,
     repo: repo,
-    apkUrl:
-      "https://github.com/" +
-      owner +
-      "/" +
-      repo +
-      "/releases/latest/download/piko.apk",
+    // Local serve keeps downloads/piko.apk; Pages / production use Releases.
+    apkUrl: local ? "downloads/piko.apk" : releaseUrl,
+    releaseUrl: releaseUrl,
   };
 })();
