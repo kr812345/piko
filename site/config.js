@@ -1,4 +1,4 @@
-/* Piko site config — APK URL resolves from GitHub Pages host when possible. */
+/* Piko site config — APK is same-origin; Releases stay the publish source. */
 (function () {
   var DEFAULT_OWNER = "kr812345";
   var DEFAULT_REPO = "piko";
@@ -6,11 +6,6 @@
   var owner = DEFAULT_OWNER;
   var repo = DEFAULT_REPO;
   var host = typeof location !== "undefined" ? location.hostname : "";
-  var local =
-    host === "localhost" ||
-    host === "127.0.0.1" ||
-    host === "0.0.0.0" ||
-    host === "";
 
   var pages = host.match(/^([^.]+)\.github\.io$/i);
   if (pages) {
@@ -29,8 +24,9 @@
   window.PIKO = {
     owner: owner,
     repo: repo,
-    // Local serve keeps downloads/piko.apk; Pages / production use Releases.
-    apkUrl: local ? "downloads/piko.apk" : releaseUrl,
+    // Always same-origin. Android Chrome often fails GitHub's multi-hop
+    // release redirect (github.com → signed release-assets blob) at 100%.
+    apkUrl: "downloads/piko.apk",
     releaseUrl: releaseUrl,
   };
 })();

@@ -7,6 +7,10 @@ on:
       - "site/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+  # Re-publish when a new piko.apk lands on Releases.
+  workflow_run:
+    workflows: ["Release APK"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -19,10 +23,25 @@ concurrency:
 
 jobs:
   build:
+    if: >
+      github.event_name != 'workflow_run'
+      || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Fetch latest release APK into site/downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/downloads
+          if gh release download --repo "${{ github.repository }}" -p piko.apk --dir site/downloads; then
+            ls -lh site/downloads/piko.apk
+          else
+            echo "No release APK yet — shipping site without downloads/piko.apk"
+            rm -f site/downloads/piko.apk
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -34,6 +53,9 @@ jobs:
 
   deploy:
     needs: build
+    if: >
+      github.event_name != 'workflow_run'
+      || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

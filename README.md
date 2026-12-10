@@ -71,9 +71,9 @@ Emulator helper: `./scripts/run-android-emulator.sh` (see `mobile/README.md`).
 python scripts/serve-apk.py   # http://0.0.0.0:8080 → site/
 ```
 
-Marketing pages live in `site/`. Download CTAs point at GitHub Releases
-(`…/releases/latest/download/piko.apk`) via `site/config.js`, with a local
-`downloads/piko.apk` fallback when serving offline.
+Marketing pages live in `site/`. Download CTAs use same-origin
+`downloads/piko.apk` (Pages copies the latest Release asset on deploy) so
+Android Chrome does not hit GitHub’s multi-hop release redirect.
 
 ## Publish site + APK
 
@@ -102,7 +102,11 @@ git tag v0.1.0 && git push origin v0.1.0
 gh workflow run release-apk.yml -f tag=v0.1.0
 ```
 
-Download URL pattern:
+Site download (preferred on phones):
+
+`https://<owner>.github.io/piko/downloads/piko.apk`
+
+Release asset (source of truth / desktop):
 
 `https://github.com/<owner>/piko/releases/latest/download/piko.apk`
 

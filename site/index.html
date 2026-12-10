@@ -609,7 +609,7 @@
         <p class="lede">Piko is a voice agent that lives in an Android app. It reads free memory, downloads a tool-calling model that fits, and answers out loud. Nothing here is listed on the Play Store.</p>
         <div class="hero-actions">
           <a class="btn btn-lg js-apk" href="downloads/piko.apk" download="piko.apk">Download the APK</a>
-          <span class="fine">From GitHub Releases · Android 8 or newer · arm64</span>
+          <span class="fine">Direct APK · Android 8 or newer · arm64</span>
         </div>
       </div>
       <div class="stage" aria-hidden="true">
@@ -778,7 +778,8 @@
     const apkUrl = (window.PIKO && window.PIKO.apkUrl) || "downloads/piko.apk";
     document.querySelectorAll("a.js-apk").forEach((a) => {
       a.setAttribute("href", apkUrl);
-      a.removeAttribute("download");
+      // Same-origin APK: keep download= so Chrome saves as piko.apk.
+      a.setAttribute("download", "piko.apk");
     });
   </script>
 </body>
