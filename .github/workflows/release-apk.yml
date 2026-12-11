@@ -53,6 +53,7 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          VER="${TAG#v}"; echo "version=${VER}" >> "$GITHUB_OUTPUT"
 
       - name: Decode release keystore (optional)
         id: signing
@@ -104,7 +105,9 @@ jobs:
             exit 1
           fi
           cp "$SRC" "$GITHUB_WORKSPACE/piko.apk"
+          cp "$SRC" "$GITHUB_WORKSPACE/piko-${{ steps.meta.outputs.version }}.apk"
           echo "path=${GITHUB_WORKSPACE}/piko.apk" >> "$GITHUB_OUTPUT"
+          echo "versioned=${GITHUB_WORKSPACE}/piko-${{ steps.meta.outputs.version }}.apk" >> "$GITHUB_OUTPUT"
           echo "label=${LABEL}" >> "$GITHUB_OUTPUT"
           ls -lh "$GITHUB_WORKSPACE/piko.apk"
 
@@ -112,11 +115,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: ${{ steps.meta.outputs.tag }}
+          name: Piko ${{ steps.meta.outputs.version }}
           body: |
-            Piko Android APK (`piko.apk`).
+            Piko Android APK (`piko.apk` and `piko-${{ steps.meta.outputs.version }}.apk`).
 
             Build: **${{ steps.apk.outputs.label }}**
+
+            Versioned download URL:
+            `https://github.com/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}/piko-${{ steps.meta.outputs.version }}.apk`
 
             Stable download URL:
             `https://github.com/${{ github.repository }}/releases/latest/download/piko.apk`
@@ -124,6 +130,8 @@ jobs:
             Play Store / public distribution should use a **signed release** APK.
             Configure repository secrets `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`,
             `SIGNING_KEY_ALIAS`, and `SIGNING_KEY_PASSWORD` to ship signed builds from CI.
-          files: ${{ steps.apk.outputs.path }}
+          files: |
+            ${{ steps.apk.outputs.path }}
+            ${{ steps.apk.outputs.versioned }}
           fail_on_unmatched_files: true
           generate_release_notes: true

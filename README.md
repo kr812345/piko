@@ -94,7 +94,7 @@ Site URL (project pages): `https://<owner>.github.io/piko/`
 
 ### Cut an APK release
 
-Tag or dispatch the release workflow (uploads a stable asset named `piko.apk`):
+Tag or dispatch the release workflow (uploads a stable asset named `piko.apk`). The release uploads both `piko.apk` (latest alias) and `piko-<version>.apk` (for example `piko-0.1.2.apk`):
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0

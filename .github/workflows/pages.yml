@@ -38,6 +38,11 @@ jobs:
           mkdir -p site/downloads
           if gh release download --repo "${{ github.repository }}" -p piko.apk --dir site/downloads; then
             ls -lh site/downloads/piko.apk
+            if gh release download --repo "${{ github.repository }}" -p 'piko-*.apk' --dir site/downloads; then
+              ls -lh site/downloads/piko-*.apk
+            else
+              echo "No versioned piko-*.apk asset — continuing with piko.apk only"
+            fi
           else
             echo "No release APK yet — shipping site without downloads/piko.apk"
             rm -f site/downloads/piko.apk
