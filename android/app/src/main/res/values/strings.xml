@@ -35,6 +35,7 @@
     <string name="status_loading">Loading</string>
     <string name="status_downloading">Downloading</string>
     <string name="status_error">Error</string>
+    <string name="thinking">Thinking…</string>
 
     <string name="voice_listen">Listen</string>
     <string name="voice_transcribe">Voice message</string>

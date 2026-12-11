@@ -62,6 +62,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
+import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.math.abs
 
@@ -696,6 +697,7 @@ class MainActivity : AppCompatActivity() {
         showTypingLoader()
         setStatus(getString(R.string.app_name))
         lifecycleScope.launch {
+            var started: Long? = null
             try {
                 val provider = provider() ?: run {
                     hideTypingLoader()
@@ -704,9 +706,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (speak) refreshSpeech()
                 val prior = transcript.dropLast(1).map { it.role to it.text }
+                started = System.nanoTime()
                 val reply = VoiceLoop(provider, hands).turn(text, prior = prior)
                 hideTypingLoader()
-                appendBubble("piko", reply)
+                appendBubble("piko", reply, formatElapsed(System.nanoTime() - started))
                 if (speak) {
                     setStatus(getString(R.string.status_speaking))
                     refreshSpeech()
@@ -719,7 +722,8 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (error: Exception) {
                 hideTypingLoader()
-                appendBubble("piko", calm(error.message) ?: getString(R.string.err_generic))
+                val caption = started?.let { formatElapsed(System.nanoTime() - it) }
+                appendBubble("piko", calm(error.message) ?: getString(R.string.err_generic), caption)
                 setStatus(getString(R.string.app_name))
                 productState = ProductState.CHAT
             } finally {
@@ -813,7 +817,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun appendBubble(who: String, text: String) {
+    private fun formatElapsed(nanos: Long): String {
+        val seconds = nanos / 1_000_000_000.0
+        return if (seconds < 10.0) {
+            String.format(Locale.US, "%.1f s", seconds)
+        } else {
+            String.format(Locale.US, "%.0f s", seconds)
+        }
+    }
+
+    private fun appendBubble(who: String, text: String, caption: String? = null) {
         val bubble = ChatHistory.Bubble(
             role = who,
             text = text,
@@ -821,11 +834,11 @@ class MainActivity : AppCompatActivity() {
         )
         transcript.add(bubble)
         chatHistory.replaceAll(transcript)
-        addBubbleView(who, text)
+        addBubbleView(who, text, caption)
         binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
     }
 
-    private fun addBubbleView(who: String, text: String) {
+    private fun addBubbleView(who: String, text: String, caption: String? = null) {
         val bubble = TextView(this).apply {
             this.text = text
             setTextColor(
@@ -838,10 +851,37 @@ class MainActivity : AppCompatActivity() {
             typeface = ResourcesCompat.getFont(this@MainActivity, R.font.dm_sans) ?: Typeface.SANS_SERIF
             textSize = 15f
             setPadding(dp(16), dp(12), dp(16), dp(12))
-            layoutParams = chatRowParams(who == "you")
+            layoutParams = if (caption == null) {
+                chatRowParams(who == "you")
+            } else {
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                )
+            }
             elevation = if (who == "you") 0f else 2f
         }
-        binding.chatLog.addView(bubble)
+        if (caption == null) {
+            binding.chatLog.addView(bubble)
+            return
+        }
+        val captionView = TextView(this).apply {
+            this.text = caption
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            alpha = 0.55f
+            textSize = 11f
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            )
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = chatRowParams(who == "you")
+            addView(bubble)
+            addView(captionView)
+        }
+        binding.chatLog.addView(row)
     }
 
     private fun showTypingLoader() {
@@ -856,6 +896,7 @@ class MainActivity : AppCompatActivity() {
         val d1 = loader.findViewById<View>(R.id.dot1)
         val d2 = loader.findViewById<View>(R.id.dot2)
         val d3 = loader.findViewById<View>(R.id.dot3)
+        val thinkingLabel = loader.findViewById<View>(R.id.thinkingLabel)
         fun pulse(view: View, delayMs: Long): ObjectAnimator {
             return ObjectAnimator.ofFloat(view, View.ALPHA, 0.28f, 1f, 0.28f).apply {
                 duration = 900
@@ -865,7 +906,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         typingAnim = AnimatorSet().apply {
-            playTogether(pulse(d1, 0), pulse(d2, 160), pulse(d3, 320))
+            playTogether(pulse(d1, 0), pulse(d2, 160), pulse(d3, 320), pulse(thinkingLabel, 0))
             start()
         }
         binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }

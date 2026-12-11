@@ -29,4 +29,13 @@
         android:layout_height="5dp"
         android:layout_marginStart="4dp"
         android:background="@drawable/bg_typing_dot" />
+
+    <TextView
+        android:id="@+id/thinkingLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="@string/thinking"
+        android:textColor="@color/ink"
+        android:textSize="13sp" />
 </LinearLayout>

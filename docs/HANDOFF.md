@@ -1,6 +1,6 @@
 # Handoff memo — Piko 0.1.2 release, then 0.2.0
 
-Status: **0.1.2 release slice is in the tree** (versionCode 2, versionName 0.1.2, workflow uploads `piko.apk` and `piko-<version>.apk`, site links `downloads/piko-0.1.2.apk`). Tag `v0.1.2` after that commit. Features for 0.2.0 are not started. Krishna approved the defaults on 2026-12-11. Do not re-interview. Do not release 0.2.0.
+Status: **Piko 0.1.2 is published** (both `piko-0.1.2.apk` and `piko.apk` on the v0.1.2 release). Branch `piko-0.2` has the thinking slice: pulsing “Thinking…” on the loader, elapsed time on the reply only (not stored in history, not including TTS), `versionName` 0.2.0 / `versionCode` 3. Still to do: model picker, Private/Internet, custom tools. Do not release 0.2.0. Do not re-interview.
 
 Repo: `kr812345/piko` at `/home/krishna/Documents/Code/shipIt/piko`. Primary app is native Android in `android/` (`com.krishna.piko`). Ignore `mobile/` (Tauri shell) unless a path below names it. `HEAD` when this was written: `7376cb9` (“Serve the APK same-origin so Android downloads finish.”). Gradle still says `versionName` `0.1.0`, `versionCode` `1` (`android/app/build.gradle.kts`).
 
