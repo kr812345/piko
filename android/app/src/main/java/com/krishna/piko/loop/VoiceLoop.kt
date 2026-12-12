@@ -8,9 +8,8 @@ class VoiceLoop(
     private val hands: ToolRegistry,
 ) {
     /**
-     * @param prior short UI history of user/assistant turns (role "you"/"piko" or
-     * "user"/"assistant"), excluding the current [user] message. Keeps tool calling
-     * as a fresh single-tool turn after context.
+     * @param prior the whole chat so far (role "you"/"piko" or "user"/"assistant"),
+     * excluding the current [user] message. Tool calling stays one fresh call after that.
      */
     suspend fun turn(
         user: String,
@@ -18,16 +17,7 @@ class VoiceLoop(
     ): String {
         val tools = hands.schemas()
         val messages = mutableListOf(Message(role = "system", content = SYSTEM))
-        for ((role, text) in prior.takeLast(CONTEXT_TURNS)) {
-            val clean = text.trim()
-            if (clean.isEmpty()) continue
-            val mapped = when (role.lowercase()) {
-                "you", "user" -> "user"
-                "piko", "assistant" -> "assistant"
-                else -> continue
-            }
-            messages += Message(role = mapped, content = clean.take(CONTEXT_CHARS))
-        }
+        messages += priorMessages(prior)
         messages += Message(role = "user", content = user)
         val first = brain.reply(messages, tools, think = true, maxTokens = 256)
         val call = first.tool ?: return first.text.ifBlank { "I have nothing to say." }
@@ -54,9 +44,6 @@ class VoiceLoop(
     }
 
     companion object {
-        private const val CONTEXT_TURNS = 8
-        private const val CONTEXT_CHARS = 400
-
         private val SYSTEM = """
             You are piko, a local assistant on this phone.
             Reply in one or two short sentences. Be calm and concrete. No filler.
@@ -66,4 +53,20 @@ class VoiceLoop(
             Tools: clock, note, list_notes, complete_note, delete_note, remember, recall, forget, date_math, calculate, device_status, alarm, timer, flashlight, volume, brightness, open_app, play_audio, dial, message.
         """.trimIndent()
     }
+}
+
+/** Every saved turn in this chat, not a short tail. */
+internal fun priorMessages(prior: List<Pair<String, String>>): List<Message> {
+    val messages = mutableListOf<Message>()
+    for ((role, text) in prior) {
+        val clean = text.trim()
+        if (clean.isEmpty()) continue
+        val mapped = when (role.lowercase()) {
+            "you", "user" -> "user"
+            "piko", "assistant" -> "assistant"
+            else -> continue
+        }
+        messages += Message(role = mapped, content = clean)
+    }
+    return messages
 }

@@ -38,6 +38,16 @@
                 android:padding="9dp"
                 android:src="@drawable/ic_settings" />
 
+            <ImageButton
+                android:id="@+id/newChatButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="end|center_vertical"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/new_chat"
+                android:padding="9dp"
+                android:src="@drawable/ic_plus" />
+
             <TextView
                 android:id="@+id/brandWordmark"
                 android:layout_width="wrap_content"
@@ -314,6 +324,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/gate_cancel"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/gateGroqButton"
+                style="@style/Widget.Piko.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/gate_use_groq"
                 android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>

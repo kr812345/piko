@@ -13,6 +13,7 @@ object AppDataCleaner {
         var removed = 0
         removed += deleteQuiet(File(files, "notes.txt"))
         removed += deleteQuiet(File(files, ChatHistory.FILE_NAME))
+        removed += deleteQuiet(File(files, ChatLibrary.DIR_NAME))
         removed += deleteQuiet(File(files, "agent_memory.jsonl"))
         removed += deleteQuiet(File(files, "models/debug-74e6e2.ndjson"))
         context.cacheDir.listFiles()?.forEach { removed += deleteQuiet(it) }

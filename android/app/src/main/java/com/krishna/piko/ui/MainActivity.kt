@@ -48,6 +48,7 @@ import com.krishna.piko.hands.ToolRegistry
 import com.krishna.piko.loop.VoiceLoop
 import com.krishna.piko.memory.AgentMemory
 import com.krishna.piko.memory.ChatHistory
+import com.krishna.piko.memory.ChatLibrary
 import com.krishna.piko.mouth.AndroidTts
 import com.krishna.piko.mouth.KokoroTts
 import com.krishna.piko.mouth.TtsProvider
@@ -70,7 +71,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var store: ModelStore
     private val memory by lazy { AgentMemory.default(filesDir) }
-    private val chatHistory by lazy { ChatHistory.default(filesDir) }
+    private val chats by lazy { ChatLibrary(filesDir) }
+    private var activeChatId: String? = null
     private val hands by lazy { ToolRegistry(this, memory) }
     private val transcript = mutableListOf<ChatHistory.Bubble>()
     private var typingLoader: View? = null
@@ -152,6 +154,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         syncChatAfterExternalWipe()
+        reloadActiveChat()
+        if (!busy) refreshGateForBrainMode()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -194,6 +198,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun wireUi() {
         binding.settingsButton.setOnClickListener { openSettings() }
+        binding.newChatButton.setOnClickListener { newChat() }
+        binding.gateGroqButton.setOnClickListener { openSettings() }
         binding.voiceButton.setOnClickListener { toggleVoice() }
         binding.composerVoiceButton.setOnClickListener { toggleVoice() }
         binding.sendButton.setOnClickListener { sendText() }
@@ -293,6 +299,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun continueAfterIntro() {
+        if (BrainModePrefs.usesGroq(this) && BrainModePrefs.hasKey(this)) {
+            enterReady()
+            return
+        }
         val llm = selection.llm
         when {
             llm == null -> showGateNoModel()
@@ -320,6 +330,7 @@ class MainActivity : AppCompatActivity() {
         binding.gateError.visibility = View.GONE
         binding.gatePrimaryButton.visibility = View.GONE
         binding.gateSecondaryButton.visibility = View.GONE
+        showGateGroq(true)
         setStatus(getString(R.string.status_error))
     }
 
@@ -338,6 +349,7 @@ class MainActivity : AppCompatActivity() {
             else -> getString(R.string.gate_download)
         }
         binding.gateSecondaryButton.visibility = View.GONE
+        showGateGroq(true)
         if (error != null) {
             binding.gateError.visibility = View.VISIBLE
             binding.gateError.text = error
@@ -360,6 +372,7 @@ class MainActivity : AppCompatActivity() {
         binding.gatePrimaryButton.visibility = View.GONE
         binding.gateSecondaryButton.visibility = View.VISIBLE
         binding.gateSecondaryButton.text = getString(R.string.gate_cancel)
+        showGateGroq(false)
         binding.gateError.visibility = View.GONE
         updateProgressUi(percent, getString(R.string.status_downloading) + " · $percent%")
         setStatus(getString(R.string.status_downloading))
@@ -378,6 +391,7 @@ class MainActivity : AppCompatActivity() {
         binding.gatePrimaryButton.visibility = View.GONE
         binding.gateSecondaryButton.visibility = View.GONE
         binding.gateError.visibility = View.GONE
+        showGateGroq(false)
         setStatus(getString(R.string.status_loading))
     }
 
@@ -393,7 +407,12 @@ class MainActivity : AppCompatActivity() {
         binding.gatePrimaryButton.isEnabled = true
         binding.gatePrimaryButton.text = getString(R.string.gate_load_retry)
         binding.gateSecondaryButton.visibility = View.GONE
+        showGateGroq(false)
         setStatus(getString(R.string.status_error))
+    }
+
+    private fun showGateGroq(show: Boolean) {
+        binding.gateGroqButton.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private fun updateProgressUi(percent: Int, label: String) {
@@ -545,11 +564,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun restoreChatHistory() {
-        val saved = chatHistory.load()
-        if (saved.isEmpty()) return
+        reloadActiveChat()
+    }
+
+    private fun reloadActiveChat() {
+        val id = ensureActiveChat()
+        if (id == activeChatId) return
+        activeChatId = id
+        val saved = chats.load(id)
+        hideTypingLoader()
         transcript.clear()
-        transcript.addAll(saved)
         binding.chatLog.removeAllViews()
+        if (saved.isEmpty()) {
+            chatMode = false
+            if (productState == ProductState.CHAT) productState = ProductState.READY
+            applyChatMode(false)
+            return
+        }
+        transcript.addAll(saved)
         for (bubble in saved) {
             addBubbleView(bubble.role, bubble.text)
         }
@@ -558,13 +590,35 @@ class MainActivity : AppCompatActivity() {
         binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
     }
 
+    private fun ensureActiveChat(): String {
+        val current = ChatPrefs.read(this)
+        val known = chats.summaries()
+        if (current != null && known.any { it.id == current }) return current
+        val id = known.firstOrNull()?.id ?: chats.create().id
+        ChatPrefs.write(this, id)
+        return id
+    }
+
+    private fun newChat() {
+        if (busy || listening) {
+            showBanner(getString(R.string.err_chat_busy))
+            return
+        }
+        ChatPrefs.startNew(this)
+        activeChatId = null
+        reloadActiveChat()
+    }
+
     /** After Settings → Delete all local data, drop in-memory chat if the file is gone. */
     private fun syncChatAfterExternalWipe() {
-        if (transcript.isEmpty()) return
-        if (chatHistory.hasMessages()) return
+        val id = ChatPrefs.read(this)
+        val stillThere = id != null && chats.summaries().any { it.id == id }
+        if (stillThere) return
+        if (transcript.isEmpty() && binding.chatLog.childCount == 0) return
         hideTypingLoader()
         transcript.clear()
         binding.chatLog.removeAllViews()
+        activeChatId = null
         chatMode = false
         if (productState == ProductState.CHAT || productState == ProductState.READY ||
             productState == ProductState.LISTENING
@@ -573,6 +627,24 @@ class MainActivity : AppCompatActivity() {
                 productState = ProductState.READY
             }
             applyChatMode(false)
+        }
+    }
+
+    private fun refreshGateForBrainMode() {
+        if (binding.introOverlay.visibility == View.VISIBLE) return
+        val groqReady = BrainModePrefs.usesGroq(this) && BrainModePrefs.hasKey(this)
+        if (groqReady) {
+            if (binding.gateOverlay.visibility == View.VISIBLE &&
+                productState != ProductState.DOWNLOADING &&
+                productState != ProductState.LOADING
+            ) {
+                enterReady()
+            }
+            return
+        }
+        if (brain?.loaded == true) return
+        if (productState == ProductState.READY || productState == ProductState.CHAT) {
+            continueAfterIntro()
         }
     }
 
@@ -689,7 +761,12 @@ class MainActivity : AppCompatActivity() {
             try {
                 val provider = provider() ?: run {
                     hideTypingLoader()
-                    showBanner(getString(R.string.err_brain_missing))
+                    val missing = if (BrainModePrefs.usesGroq(this@MainActivity)) {
+                        R.string.err_groq_key
+                    } else {
+                        R.string.err_brain_missing
+                    }
+                    showBanner(getString(missing))
                     return@launch
                 }
                 if (speak) refreshSpeech()
@@ -774,6 +851,15 @@ class MainActivity : AppCompatActivity() {
         if (BuildConfig.DEBUG && BrainFlags.USE_REMOTE) {
             return RemoteLlmProvider(BrainFlags.REMOTE_ENDPOINT, BrainFlags.REMOTE_MODEL)
         }
+        if (BrainModePrefs.usesGroq(this)) {
+            val key = BrainModePrefs.apiKey(this)
+            if (key.isEmpty()) return null
+            return RemoteLlmProvider(
+                endpoint = BrainModePrefs.GROQ_ENDPOINT,
+                model = BrainModePrefs.GROQ_MODEL,
+                apiKey = key,
+            )
+        }
         val local = brain
         return if (local != null && local.loaded) local else null
     }
@@ -821,7 +907,8 @@ class MainActivity : AppCompatActivity() {
             timestamp = System.currentTimeMillis(),
         )
         transcript.add(bubble)
-        chatHistory.replaceAll(transcript)
+        val id = activeChatId ?: ensureActiveChat().also { activeChatId = it }
+        chats.save(id, transcript)
         addBubbleView(who, text, caption)
         binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
     }

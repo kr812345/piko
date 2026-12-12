@@ -14,6 +14,21 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_mono">Mono</string>
 
+    <string name="settings_brain_title">Brain</string>
+    <string name="settings_brain_device">On phone</string>
+    <string name="settings_brain_groq">Groq</string>
+    <string name="settings_groq_key_hint">Groq API key</string>
+    <string name="settings_groq_key_help">Create a key at https://console.groq.com/keys and paste it here. It stays on this phone.</string>
+    <string name="settings_groq_model">Uses openai/gpt-oss-120b.</string>
+    <string name="settings_chats_title">Chats</string>
+    <string name="settings_new_chat">New chat</string>
+    <string name="settings_chats_empty">No saved chats yet.</string>
+    <string name="settings_chat_menu">Chat menu</string>
+    <string name="settings_delete_chat">Delete chat</string>
+    <string name="settings_delete_chat_body">This removes the saved messages for this chat.</string>
+    <string name="settings_chat_current">Current</string>
+    <string name="new_chat">New chat</string>
+
     <string name="settings_model_title">Model</string>
     <string name="settings_download_model">Download model</string>
     <string name="settings_delete_model">Delete model</string>
@@ -53,6 +68,7 @@
     <string name="gate_loading">Opening the model…</string>
     <string name="gate_load_retry">Retry load</string>
     <string name="gate_no_model">No model fits this phone right now.</string>
+    <string name="gate_use_groq">Use Groq instead</string>
     <string name="gate_no_network">Connect to the internet, then try again.</string>
     <string name="gate_no_space">Not enough free storage for this model.</string>
 
@@ -64,6 +80,8 @@
     <string name="err_attach_read">Couldn’t read that file.</string>
     <string name="err_multimodal">This brain can’t read files yet. Text and voice only.</string>
     <string name="err_brain_missing">The brain isn’t ready yet.</string>
+    <string name="err_groq_key">Add your Groq API key in Settings.</string>
+    <string name="err_chat_busy">Wait for this reply to finish.</string>
     <string name="err_listen_empty">Nothing came through.</string>
     <string name="err_listen_failed">Listening didn’t work. Try again.</string>
     <string name="err_generic">Something went wrong. Try again.</string>

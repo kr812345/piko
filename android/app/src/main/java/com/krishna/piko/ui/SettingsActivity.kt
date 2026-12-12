@@ -2,21 +2,27 @@ package com.krishna.piko.ui
 
 import android.os.Bundle
 import android.view.GestureDetector
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.widget.PopupMenu
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.krishna.piko.R
 import com.krishna.piko.catalog.ModelSelector
 import com.krishna.piko.catalog.ModelSpec
 import com.krishna.piko.databinding.ActivitySettingsBinding
+import com.krishna.piko.databinding.ItemSavedChatBinding
 import com.krishna.piko.download.ModelStore
 import com.krishna.piko.memory.AgentMemory
 import com.krishna.piko.memory.AppDataCleaner
+import com.krishna.piko.memory.ChatLibrary
 import com.krishna.piko.profile.DeviceProbe
 import com.krishna.piko.service.DownloadBus
 import com.krishna.piko.service.DownloadService
 import java.io.File
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 
@@ -64,10 +70,22 @@ class SettingsActivity : AppCompatActivity() {
         binding.backButton.setOnClickListener { finish() }
         binding.themeLightChip.setOnClickListener { selectTheme(ThemePrefs.THEME_LIGHT) }
         binding.themeMonoChip.setOnClickListener { selectTheme(ThemePrefs.THEME_MONO) }
+        binding.brainDeviceChip.setOnClickListener { selectBrain(BrainModePrefs.MODE_DEVICE) }
+        binding.brainGroqChip.setOnClickListener { selectBrain(BrainModePrefs.MODE_GROQ) }
+        binding.newChatButton.setOnClickListener {
+            saveGroqKey()
+            ChatPrefs.startNew(this)
+            finish()
+        }
         binding.downloadModelButton.setOnClickListener { downloadModel() }
         binding.deleteModelButton.setOnClickListener { confirmDeleteModel() }
         binding.deleteAllDataButton.setOnClickListener { confirmDeleteAllData() }
         refresh()
+    }
+
+    override fun onPause() {
+        saveGroqKey()
+        super.onPause()
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -99,9 +117,99 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun refresh() {
         refreshThemeChips()
+        refreshBrain()
+        refreshChats()
         refreshModel()
         refreshMemory()
     }
+
+    private fun refreshBrain() {
+        val groq = BrainModePrefs.usesGroq(this)
+        binding.brainDeviceChip.isSelected = !groq
+        binding.brainGroqChip.isSelected = groq
+        binding.groqKeyBlock.visibility = if (groq) View.VISIBLE else View.GONE
+        val key = BrainModePrefs.apiKey(this)
+        if (binding.groqKeyInput.text.toString() != key) {
+            binding.groqKeyInput.setText(key)
+        }
+    }
+
+    private fun selectBrain(mode: String) {
+        saveGroqKey()
+        BrainModePrefs.writeMode(this, mode)
+        refreshBrain()
+    }
+
+    private fun saveGroqKey() {
+        BrainModePrefs.writeKey(this, binding.groqKeyInput.text?.toString().orEmpty())
+    }
+
+    private fun refreshChats() {
+        val library = ChatLibrary(filesDir)
+        val active = ChatPrefs.read(this)
+        val chats = library.summaries()
+        binding.chatList.removeAllViews()
+        if (chats.isEmpty()) {
+            binding.chatList.addView(emptyChatsLabel())
+            return
+        }
+        val inflater = LayoutInflater.from(this)
+        val whenFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+        for (chat in chats) {
+            val row = ItemSavedChatBinding.inflate(inflater, binding.chatList, false)
+            row.chatTitle.text = chat.title
+            val whenText = if (chat.updatedAt > 0L) whenFormat.format(Date(chat.updatedAt)) else ""
+            row.chatMeta.text = if (chat.id == active) {
+                getString(R.string.settings_chat_current) + if (whenText.isEmpty()) "" else " · $whenText"
+            } else {
+                whenText
+            }
+            row.root.setOnClickListener {
+                ChatPrefs.write(this, chat.id)
+                finish()
+            }
+            row.chatMenu.setOnClickListener { showChatMenu(it, library, chat) }
+            binding.chatList.addView(row.root)
+        }
+    }
+
+    private fun emptyChatsLabel(): View {
+        return android.widget.TextView(this).apply {
+            text = getString(R.string.settings_chats_empty)
+            setTextColor(getColor(R.color.muted))
+            textSize = 15f
+            setPadding(0, dp(12), 0, 0)
+        }
+    }
+
+    private fun showChatMenu(anchor: View, library: ChatLibrary, chat: ChatLibrary.Summary) {
+        val menu = PopupMenu(this, anchor)
+        menu.menu.add(0, 1, 0, getString(R.string.settings_delete_chat))
+        menu.setOnMenuItemClickListener {
+            confirmDeleteChat(library, chat)
+            true
+        }
+        menu.show()
+    }
+
+    private fun confirmDeleteChat(library: ChatLibrary, chat: ChatLibrary.Summary) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.settings_delete_chat)
+            .setMessage(getString(R.string.settings_delete_chat_body) + "\n\n" + chat.title)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.settings_delete_chat) { _, _ ->
+                val wasActive = ChatPrefs.read(this) == chat.id
+                library.delete(chat.id)
+                if (wasActive) {
+                    val next = library.summaries().firstOrNull()?.id ?: library.create().id
+                    ChatPrefs.write(this, next)
+                }
+                refreshChats()
+            }
+            .show()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun refreshThemeChips() {
         val current = ThemePrefs.read(this)
@@ -208,6 +316,8 @@ class SettingsActivity : AppCompatActivity() {
                 val message = AppDataCleaner.wipeLocalData(this)
                 memory = AgentMemory.default(filesDir)
                 showBanner(message)
+                refreshBrain()
+                refreshChats()
                 refreshMemory()
             }
             .show()

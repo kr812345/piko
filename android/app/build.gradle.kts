@@ -21,8 +21,8 @@ android {
         applicationId = "com.krishna.piko"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.2.1"
+        versionCode = 5
+        versionName = "0.2.2"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
@@ -111,4 +111,5 @@ dependencies {
     implementation("org.apache.commons:commons-compress:1.27.1")
     implementation(files("libs/sherpa-onnx.aar"))
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }
