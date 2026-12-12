@@ -16,5 +16,4 @@
     <dimen name="text_body">15sp</dimen>
     <dimen name="text_caption">12sp</dimen>
     <dimen name="text_button">14sp</dimen>
-    <dimen name="chat_top_fade_height">64dp</dimen>
 </resources>

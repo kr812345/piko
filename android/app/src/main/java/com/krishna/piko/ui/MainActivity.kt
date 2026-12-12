@@ -114,7 +114,8 @@ class MainActivity : AppCompatActivity() {
                     if (e1 == null) return false
                     val dx = e2.x - e1.x
                     val dy = e2.y - e1.y
-                    if (dx < -120 && abs(dx) > abs(dy) * 1.4f && abs(velocityX) > 400) {
+                    // Left-to-right swipe opens settings (button sits on the left).
+                    if (dx > 120 && abs(dx) > abs(dy) * 1.4f && abs(velocityX) > 400) {
                         openSettings()
                         return true
                     }
@@ -213,9 +214,6 @@ class MainActivity : AppCompatActivity() {
             if (hasFocus) {
                 binding.chatScroll.post { binding.chatScroll.fullScroll(View.FOCUS_DOWN) }
             }
-        }
-        binding.chatScroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
-            updateChatTopFade(scrollY)
         }
         applyChatMode(chatMode)
     }
@@ -541,19 +539,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyChatMode(chat: Boolean) {
-        // Keep brandWordmark + tip/settings pinned; only swap voice home ↔ chat.
         binding.brandWordmark.visibility = View.VISIBLE
         binding.voiceHome.visibility = if (chat) View.GONE else View.VISIBLE
         binding.chatLayer.visibility = if (chat) View.VISIBLE else View.GONE
-        if (chat) updateChatTopFade(binding.chatScroll.scrollY)
-    }
-
-    /** Stronger fade when the transcript has scrolled up under the top cap. */
-    private fun updateChatTopFade(scrollY: Int) {
-        if (binding.chatLayer.visibility != View.VISIBLE) return
-        val span = resources.getDimension(R.dimen.chat_top_fade_height)
-        val t = (scrollY / span).coerceIn(0f, 1f)
-        binding.chatTopFade.alpha = 0.5f + 0.5f * t
     }
 
     private fun restoreChatHistory() {
@@ -933,6 +921,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun openSettings() {
         startActivity(Intent(this, SettingsActivity::class.java))
+        overridePendingTransition(R.anim.slide_in_left, R.anim.stay_put)
     }
 
     private fun askToStayAwake() {

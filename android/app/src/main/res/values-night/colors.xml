@@ -21,6 +21,4 @@
     <color name="muted_alt">#7E7E84</color>
     <color name="border">#2A2A2E</color>
     <color name="on_accent">#0E0E10</color>
-    <color name="chat_top_fade_mid">#E60E0E10</color>
-    <color name="chat_top_fade_end">#000E0E10</color>
 </resources>

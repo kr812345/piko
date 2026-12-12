@@ -42,8 +42,8 @@ class SettingsActivity : AppCompatActivity() {
                     if (e1 == null) return false
                     val dx = e2.x - e1.x
                     val dy = e2.y - e1.y
-                    // Swipe right closes settings (mirror of MainActivity left-open).
-                    if (dx > 120 && abs(dx) > abs(dy) * 1.4f && abs(velocityX) > 400) {
+                    // Swipe right-to-left closes settings (mirror of the left-to-right open).
+                    if (dx < -120 && abs(dx) > abs(dy) * 1.4f && abs(velocityX) > 400) {
                         finish()
                         return true
                     }
@@ -77,7 +77,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun finish() {
         super.finish()
-        overridePendingTransition(R.anim.stay_put, R.anim.slide_out_right)
+        overridePendingTransition(R.anim.stay_put, R.anim.slide_out_left)
     }
 
     override fun onStart() {
